@@ -144,20 +144,11 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-50/50">
-      {/* Hero Header with Gradient */}
-      <div className="relative bg-white border-b border-gray-100 overflow-hidden">
-        {/* Gradient Background */}
-        <div className="absolute inset-0 bg-gradient-to-br from-orange-500/5 via-pink-500/5 to-purple-500/5" />
-        
-        <div className="relative max-w-7xl mx-auto px-6 py-12">
-          <div className="space-y-2">
-            <h1 className="text-4xl font-bold tracking-tight bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 bg-clip-text text-transparent">
-              Welcome back
-            </h1>
-            <p className="text-lg text-gray-600">
-              Build production-ready AI agents with AWS Bedrock
-            </p>
-          </div>
+      {/* Page Header */}
+      <div className="bg-white border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-6 py-6">
+          <h1 className="text-2xl font-bold text-gray-900">Welcome back</h1>
+          <p className="text-sm text-gray-600 mt-1">Build production-ready AI agents with AWS Bedrock</p>
         </div>
       </div>
 
