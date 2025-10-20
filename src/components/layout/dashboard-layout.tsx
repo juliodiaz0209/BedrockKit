@@ -85,6 +85,10 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
     if (href === '/dashboard') {
       return pathname === '/dashboard';
     }
+    // For /dashboard/agents, only match exactly, not /dashboard/agents/new
+    if (href === '/dashboard/agents') {
+      return pathname === href;
+    }
     return pathname.startsWith(href);
   };
 
