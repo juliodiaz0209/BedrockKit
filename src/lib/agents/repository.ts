@@ -25,7 +25,7 @@ export class AgentRepository {
   }
 
   private buildPk(agentId: string) {
-    return { tenantId: this.tenantId, agentId };
+    return { tenant_id: this.tenantId, agent_id: agentId };
   }
 
   private buildCanvasKey(agentId: string) {
@@ -104,12 +104,12 @@ export class AgentRepository {
 
   async listAgents(): Promise<AgentListItem[]> {
     const items = await this.db.query(
-      'tenantId = :tid',
+      'tenant_id = :tid',
       { ':tid': this.tenantId }
     );
 
     return items.map((item) => ({
-      agentId: item.agentId,
+      agentId: item.agent_id,
       aliasId: item.aliasId,
       name: item.name,
       description: item.description,

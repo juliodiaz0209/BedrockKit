@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Plug, Plus, Trash2, Copy } from 'lucide-react';
+import { Plug, Plus, Trash2, Copy, Store } from 'lucide-react';
 
 interface Connector {
   id: string;
@@ -72,44 +72,34 @@ export default function ConnectorsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-pink-50">
-      <nav className="border-b bg-white/50 backdrop-blur-sm">
-        <div className="container mx-auto px-4 py-4">
+    <div className="min-h-screen bg-gray-50">
+      {/* Page Header */}
+      <div className="bg-white border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-6 py-6">
           <div className="flex items-center justify-between">
-            <Link href="/" className="text-2xl font-bold bg-gradient-to-r from-orange-600 to-pink-600 bg-clip-text text-transparent">
-              BedrockKit
-            </Link>
-            <div className="flex gap-4">
-              <Link href="/dashboard">
-                <Button variant="ghost">Dashboard</Button>
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">Connectors</h1>
+              <p className="text-sm text-gray-600 mt-1">Manage Lambda, OpenAPI, and MCP integrations for your agents</p>
+            </div>
+            <div className="flex gap-3">
+              <Link href="/dashboard/connectors/marketplace">
+                <Button variant="outline" className="border-gray-300 hover:bg-gray-50">
+                  <Store className="w-4 h-4 mr-2" />
+                  Marketplace
+                </Button>
               </Link>
-              <Link href="/dashboard/agents">
-                <Button variant="ghost">Agents</Button>
-              </Link>
-              <Link href="/dashboard/connectors">
-                <Button variant="ghost">Connectors</Button>
-              </Link>
-              <Link href="/dashboard/evals">
-                <Button variant="ghost">Evaluations</Button>
+              <Link href="/dashboard/connectors/new">
+                <Button className="bg-gradient-to-r from-orange-600 to-pink-600 hover:from-orange-700 hover:to-pink-700">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Add Connector
+                </Button>
               </Link>
             </div>
           </div>
         </div>
-      </nav>
+      </div>
 
-      <main className="container mx-auto px-4 py-8">
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="text-4xl font-bold mb-2">Connectors</h1>
-            <p className="text-gray-600">Manage Lambda, OpenAPI, and MCP tools</p>
-          </div>
-          <Link href="/dashboard/connectors/new">
-            <Button>
-              <Plus className="w-4 h-4 mr-2" />
-              Add Connector
-            </Button>
-          </Link>
-        </div>
+      <main className="max-w-7xl mx-auto px-6 py-8">
 
         {copyMessage && (
           <div className="mb-4 text-sm text-green-600 flex items-center gap-2">

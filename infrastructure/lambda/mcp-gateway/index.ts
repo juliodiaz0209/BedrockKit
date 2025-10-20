@@ -7,6 +7,8 @@ const secretsClient = new SecretsManagerClient({});
 interface MCPConfig {
   serverUrl: string;
   secretRef?: string;
+  authType?: 'bearer' | 'header' | 'none';
+  authHeaderName?: string;
 }
 
 interface BedrockEvent {
@@ -86,8 +88,26 @@ export const handler = async (event: BedrockEvent): Promise<any> => {
       'Content-Type': 'application/json',
     };
 
+    // Handle authentication based on config
     if (authToken) {
-      headers['Authorization'] = `Bearer ${authToken}`;
+      const authType = mcpConfig.authType || 'bearer'; // Default to bearer
+      
+      switch (authType) {
+        case 'header':
+          // Custom header (e.g., CONTEXT7_API_KEY, X-API-Key, etc.)
+          const headerName = mcpConfig.authHeaderName || 'X-API-Key';
+          headers[headerName] = authToken;
+          break;
+        
+        case 'bearer':
+          // Standard OAuth/Bearer token
+          headers['Authorization'] = `Bearer ${authToken}`;
+          break;
+        
+        case 'none':
+          // No authentication needed
+          break;
+      }
     }
 
     const response = await fetch(mcpConfig.serverUrl, {

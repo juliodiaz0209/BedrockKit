@@ -41,6 +41,8 @@ export interface ToolConfig {
   s3SchemaUri?: string;
   mcpServerUrl?: string;
   mcpToken?: string;
+  mcpAuthType?: 'bearer' | 'header' | 'none';
+  mcpAuthHeaderName?: string;
 }
 
 export interface GatewayToolConfig {
@@ -227,6 +229,8 @@ export class AgentCoreManager {
         await this.uploadMCPConfig(agentId, sanitizedName, {
           serverUrl: tool.mcpServerUrl!,
           token: tool.mcpToken,
+          authType: tool.mcpAuthType || 'bearer',
+          authHeaderName: tool.mcpAuthHeaderName,
         });
       }
 
@@ -288,7 +292,16 @@ export class AgentCoreManager {
     return `s3://${this.artifactsBucket}/${key}`;
   }
 
-  private async uploadMCPConfig(agentId: string, toolName: string, config: { serverUrl: string; token?: string }): Promise<string> {
+  private async uploadMCPConfig(
+    agentId: string, 
+    toolName: string, 
+    config: { 
+      serverUrl: string; 
+      token?: string;
+      authType?: 'bearer' | 'header' | 'none';
+      authHeaderName?: string;
+    }
+  ): Promise<string> {
     if (!this.artifactsBucket) {
       throw new Error('Artifacts bucket not configured');
     }
