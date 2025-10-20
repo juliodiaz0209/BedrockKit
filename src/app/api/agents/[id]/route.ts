@@ -9,11 +9,12 @@ const getAgentManager = () => {
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params;
     const manager = getAgentManager();
-    const agent = await manager.getAgent(params.id);
+    const agent = await manager.getAgent(id);
     
     return NextResponse.json({ agent });
   } catch (error: any) {
@@ -27,19 +28,20 @@ export async function GET(
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params;
     const body = await request.json();
     const manager = getAgentManager();
     
-    const agent = await manager.updateAgent(params.id, body);
+    const agent = await manager.updateAgent(id, body);
     
     if (body.tools) {
-      await manager.bindTools(params.id, body.tools);
+      await manager.bindTools(id, body.tools);
     }
     
-    await manager.prepareAgent(params.id);
+    await manager.prepareAgent(id);
     
     return NextResponse.json({ 
       agent,

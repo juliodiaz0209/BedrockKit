@@ -1,25 +1,26 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Node, Edge } from 'reactflow';
+import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Save, Play } from 'lucide-react';
+import { AgentCanvas } from '@/components/agent-builder/canvas';
+import { ToolPalette } from '@/components/agent-builder/tool-palette';
+import { PropertiesPanel } from '@/components/agent-builder/properties-panel';
 
 export default function NewAgentPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [models, setModels] = useState<any[]>([]);
-  const [formData, setFormData] = useState({
-    name: '',
-    description: '',
-    instructions: '',
-    modelId: '',
-  });
+  const [agentName, setAgentName] = useState('');
+  const [nodes, setNodes] = useState<Node[]>([]);
+  const [edges, setEdges] = useState<Edge[]>([]);
+  const [selectedNode, setSelectedNode] = useState<Node | null>(null);
 
   useEffect(() => {
     fetchModels();
@@ -30,27 +31,82 @@ export default function NewAgentPage() {
       const response = await fetch('/api/models');
       const data = await response.json();
       setModels(data.models || []);
-      if (data.models?.length > 0) {
-        setFormData(prev => ({ ...prev, modelId: data.models[0].id }));
-      }
     } catch (error) {
       console.error('Error fetching models:', error);
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleAddNode = useCallback((type: string) => {
+    const timestamp = Date.now();
+    const newNode: Node = {
+      id: `${type}-${timestamp}`,
+      type,
+      position: { 
+        x: 250 + Math.random() * 300, 
+        y: 100 + Math.random() * 300 
+      },
+      data: {
+        label: `${type.charAt(0).toUpperCase() + type.slice(1)}`,
+      },
+    };
+    setNodes((nds) => [...nds, newNode]);
+  }, []);
+
+  const handleNodeUpdate = useCallback((nodeId: string, data: any) => {
+    setNodes((nds) =>
+      nds.map((node) => (node.id === nodeId ? { ...node, data } : node))
+    );
+    setSelectedNode((node) => (node?.id === nodeId ? { ...node, data } : node));
+  }, []);
+
+  const handleNodeDelete = useCallback((nodeId: string) => {
+    setNodes((nds) => nds.filter((node) => node.id !== nodeId));
+    setEdges((eds) => eds.filter((edge) => edge.source !== nodeId && edge.target !== nodeId));
+    setSelectedNode(null);
+  }, []);
+
+  const handleSave = async () => {
+    if (!agentName.trim()) {
+      alert('Please enter an agent name');
+      return;
+    }
+
+    const agentNodes = nodes.filter((n) => n.type === 'agent');
+    if (agentNodes.length === 0) {
+      alert('Please add at least one Agent node');
+      return;
+    }
+
+    const primaryAgent = agentNodes[0];
+    if (!primaryAgent.data.modelId || !primaryAgent.data.instructions) {
+      alert('Please configure the Agent node with a model and instructions');
+      return;
+    }
+
     setLoading(true);
 
     try {
+      const config = {
+        name: agentName,
+        description: primaryAgent.data.label || '',
+        instructions: primaryAgent.data.instructions,
+        modelId: primaryAgent.data.modelId,
+        hasMemory: primaryAgent.data.hasMemory || false,
+        hasGuardrails: primaryAgent.data.hasGuardrails || false,
+        canvas: {
+          nodes,
+          edges,
+        },
+      };
+
       const response = await fetch('/api/agents', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(config),
       });
 
       const data = await response.json();
-      
+
       if (response.ok) {
         router.push(`/dashboard/agents/${data.agent.agentId}`);
       } else {
@@ -64,17 +120,35 @@ export default function NewAgentPage() {
     }
   };
 
+  const handleTest = () => {
+    if (!agentName.trim()) {
+      alert('Please save the agent first');
+      return;
+    }
+    handleSave();
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-pink-50">
       <nav className="border-b bg-white/50 backdrop-blur-sm">
-        <div className="container mx-auto px-4 py-4">
+        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <Link href="/" className="text-2xl font-bold bg-gradient-to-r from-orange-600 to-pink-600 bg-clip-text text-transparent">
             BedrockKit
           </Link>
+          <div className="flex gap-2">
+            <Button onClick={handleSave} disabled={loading} className="bg-orange-600 hover:bg-orange-700">
+              <Save className="w-4 h-4 mr-2" />
+              {loading ? 'Saving...' : 'Save Agent'}
+            </Button>
+            <Button onClick={handleTest} disabled={loading} variant="outline">
+              <Play className="w-4 h-4 mr-2" />
+              Test
+            </Button>
+          </div>
         </div>
       </nav>
 
-      <main className="container mx-auto px-4 py-8 max-w-3xl">
+      <main className="container mx-auto px-4 py-6 h-[calc(100vh-80px)]">
         <Link href="/dashboard/agents">
           <Button variant="ghost" className="mb-4">
             <ArrowLeft className="w-4 h-4 mr-2" />
@@ -82,81 +156,49 @@ export default function NewAgentPage() {
           </Button>
         </Link>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Create New Agent</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div>
-                <Label htmlFor="name">Agent Name *</Label>
-                <Input
-                  id="name"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  placeholder="My Customer Service Agent"
-                  required
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="description">Description</Label>
-                <Input
-                  id="description"
-                  value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  placeholder="Handles customer inquiries and support"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="instructions">Instructions *</Label>
-                <Textarea
-                  id="instructions"
-                  value={formData.instructions}
-                  onChange={(e) => setFormData({ ...formData, instructions: e.target.value })}
-                  placeholder="You are a helpful customer service agent. You should..."
-                  rows={6}
-                  required
-                />
-                <p className="text-sm text-gray-500 mt-1">
-                  Define the agent's role, behavior, and capabilities
-                </p>
-              </div>
-
-              <div>
-                <Label htmlFor="model">Model *</Label>
-                <select
-                  id="model"
-                  value={formData.modelId}
-                  onChange={(e) => setFormData({ ...formData, modelId: e.target.value })}
-                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-600"
-                  required
-                >
-                  {models.map((model) => (
-                    <option key={model.id} value={model.id}>
-                      {model.name} ({model.provider})
-                    </option>
-                  ))}
-                </select>
-                <p className="text-sm text-gray-500 mt-1">
-                  Region: {process.env.NEXT_PUBLIC_AWS_REGION || 'us-east-1'}
-                </p>
-              </div>
-
-              <div className="flex gap-4">
-                <Button type="submit" disabled={loading} className="flex-1">
-                  {loading ? 'Creating...' : 'Create Agent'}
-                </Button>
-                <Link href="/dashboard/agents" className="flex-1">
-                  <Button type="button" variant="outline" className="w-full">
-                    Cancel
-                  </Button>
-                </Link>
-              </div>
-            </form>
-          </CardContent>
+        <Card className="p-4 mb-4">
+          <div className="flex items-center gap-4">
+            <div className="flex-1">
+              <Label htmlFor="agentName">Agent Name</Label>
+              <Input
+                id="agentName"
+                value={agentName}
+                onChange={(e) => setAgentName(e.target.value)}
+                placeholder="My Customer Service Agent"
+                className="mt-1"
+              />
+            </div>
+            <div className="text-sm text-gray-600">
+              <div>Nodes: {nodes.length}</div>
+              <div>Edges: {edges.length}</div>
+            </div>
+          </div>
         </Card>
+
+        <div className="grid grid-cols-12 gap-4 h-[calc(100%-120px)]">
+          <div className="col-span-2">
+            <ToolPalette onAddNode={handleAddNode} />
+          </div>
+
+          <div className="col-span-7 h-full">
+            <AgentCanvas
+              nodes={nodes}
+              edges={edges}
+              onNodesChange={setNodes}
+              onEdgesChange={setEdges}
+              onNodeSelect={setSelectedNode}
+            />
+          </div>
+
+          <div className="col-span-3 overflow-y-auto">
+            <PropertiesPanel
+              node={selectedNode}
+              models={models}
+              onNodeUpdate={handleNodeUpdate}
+              onNodeDelete={handleNodeDelete}
+            />
+          </div>
+        </div>
       </main>
     </div>
   );

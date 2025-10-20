@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken';
+// @ts-ignore - jwk-to-pem doesn't have TypeScript definitions
 import jwkToPem from 'jwk-to-pem';
 
 interface CognitoJWK {

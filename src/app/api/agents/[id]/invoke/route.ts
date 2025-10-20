@@ -6,9 +6,10 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params;
     const body = await request.json();
     const { agentAliasId, sessionId, inputText } = body;
 
@@ -27,7 +28,7 @@ export async function POST(
       async start(controller) {
         try {
           for await (const response of agentRuntime.invokeAgentStream({
-            agentId: params.id,
+            agentId: id,
             agentAliasId,
             sessionId,
             inputText,

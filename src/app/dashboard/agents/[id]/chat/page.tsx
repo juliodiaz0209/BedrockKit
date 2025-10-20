@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, use } from 'react';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -16,7 +16,8 @@ interface Message {
   timestamp: Date;
 }
 
-export default function ChatPage({ params }: { params: { id: string } }) {
+export default function ChatPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id: agentId } = use(params);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -34,7 +35,7 @@ export default function ChatPage({ params }: { params: { id: string } }) {
 
   const fetchAgent = async () => {
     try {
-      const response = await fetch(`/api/agents/${params.id}`);
+      const response = await fetch(`/api/agents/${agentId}`);
       const data = await response.json();
       setAgent(data.agent);
     } catch (error) {
@@ -56,7 +57,7 @@ export default function ChatPage({ params }: { params: { id: string } }) {
     setLoading(true);
 
     try {
-      const response = await fetch(`/api/agents/${params.id}/invoke`, {
+      const response = await fetch(`/api/agents/${agentId}/invoke`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
