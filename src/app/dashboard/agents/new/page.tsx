@@ -158,26 +158,30 @@ export default function NewAgentPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-pink-50">
-      <nav className="border-b bg-white/50 backdrop-blur-sm">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <Link href="/" className="text-2xl font-bold bg-gradient-to-r from-orange-600 to-pink-600 bg-clip-text text-transparent">
-            BedrockKit
-          </Link>
-          <div className="flex gap-2">
-            <Button onClick={handleSave} disabled={loading} className="bg-orange-600 hover:bg-orange-700">
-              <Save className="w-4 h-4 mr-2" />
-              {loading ? 'Saving...' : 'Save Agent'}
-            </Button>
-            <Button onClick={handleTest} disabled={loading} variant="outline">
-              <Play className="w-4 h-4 mr-2" />
-              Test
-            </Button>
+    <div className="min-h-screen bg-gray-50">
+      {/* Page Header */}
+      <div className="bg-white border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-6 py-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">Agent Builder</h1>
+              <p className="text-sm text-gray-600 mt-1">Create and configure custom AI agents with visual workflow builder</p>
+            </div>
+            <div className="flex gap-2">
+              <Button onClick={handleSave} disabled={loading} className="bg-orange-600 hover:bg-orange-700">
+                <Save className="w-4 h-4 mr-2" />
+                {loading ? 'Saving...' : 'Save Agent'}
+              </Button>
+              <Button onClick={handleTest} disabled={loading} variant="outline">
+                <Play className="w-4 h-4 mr-2" />
+                Test
+              </Button>
+            </div>
           </div>
         </div>
-      </nav>
+      </div>
 
-      <main className="container mx-auto px-4 py-6 h-[calc(100vh-80px)]">
+      <main className="max-w-7xl mx-auto px-6 py-8 h-[calc(100vh-120px)]">
         <Link href="/dashboard/agents">
           <Button variant="ghost" className="mb-4">
             <ArrowLeft className="w-4 h-4 mr-2" />
