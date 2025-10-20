@@ -9,10 +9,13 @@ import { Bot, Plus, Trash2 } from 'lucide-react';
 
 interface Agent {
   agentId: string;
-  agentName: string;
-  agentStatus: string;
+  aliasId: string;
+  name: string;
   description?: string;
-  updatedAt?: Date;
+  status?: string;
+  updatedAt?: string;
+  guardrailsEnabled?: boolean;
+  modelId: string;
 }
 
 export default function AgentsPage() {
@@ -113,11 +116,18 @@ export default function AgentsPage() {
                     <div>
                       <CardTitle className="flex items-center gap-2">
                         <Bot className="w-5 h-5 text-orange-600" />
-                        {agent.agentName}
+                        {agent.name}
                       </CardTitle>
-                      <Badge variant="secondary" className="mt-2">
-                        {agent.agentStatus}
-                      </Badge>
+                      <div className="flex flex-wrap gap-2 mt-2">
+                        {agent.status && (
+                          <Badge variant="secondary">
+                            {agent.status}
+                          </Badge>
+                        )}
+                        <Badge variant={agent.guardrailsEnabled ? 'default' : 'outline'}>
+                          {agent.guardrailsEnabled ? 'Guardrails On' : 'Guardrails Off'}
+                        </Badge>
+                      </div>
                     </div>
                   </div>
                 </CardHeader>
@@ -125,6 +135,13 @@ export default function AgentsPage() {
                   <p className="text-sm text-gray-600 mb-4">
                     {agent.description || 'No description'}
                   </p>
+                  <div className="text-xs text-gray-500 mb-4 space-y-1">
+                    <p>Alias: <span className="font-mono">{agent.aliasId}</span></p>
+                    <p>Model: <span className="font-mono">{agent.modelId}</span></p>
+                    {agent.updatedAt && (
+                      <p>Updated: {new Date(agent.updatedAt).toLocaleString()}</p>
+                    )}
+                  </div>
                   <div className="flex gap-2">
                     <Link href={`/dashboard/agents/${agent.agentId}/chat`} className="flex-1">
                       <Button variant="outline" size="sm" className="w-full">

@@ -1,10 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { AgentCoreManager } from '@/lib/aws/agentcore';
+import { AgentRepository } from '@/lib/agents/repository';
 
 const getAgentManager = () => {
   const region = process.env.AWS_REGION || 'us-east-1';
   const roleArn = process.env.BEDROCK_AGENT_ROLE_ARN || '';
-  return new AgentCoreManager(region, roleArn);
+  const bucket = process.env.S3_BUCKET_NAME || '';
+  return new AgentCoreManager(region, roleArn, bucket);
+};
+
+const getRepository = () => {
+  const region = process.env.AWS_REGION || 'us-east-1';
+  const tableName = process.env.AGENTS_TABLE_NAME || 'bedrockkit-agents';
+  const bucketName = process.env.S3_BUCKET_NAME || 'bedrockkit-artifacts';
+  return new AgentRepository({
+    region,
+    tableName,
+    bucketName,
+  });
 };
 
 export async function GET(
@@ -13,8 +26,8 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
-    const manager = getAgentManager();
-    const agent = await manager.getAgent(id);
+    const repo = getRepository();
+    const agent = await repo.getAgent(id);
     
     return NextResponse.json({ agent });
   } catch (error: any) {
@@ -34,18 +47,60 @@ export async function PUT(
     const { id } = await params;
     const body = await request.json();
     const manager = getAgentManager();
-    
-    const agent = await manager.updateAgent(id, body);
-    
-    if (body.tools) {
-      await manager.bindTools(id, body.tools);
+    const repo = getRepository();
+
+    const { name, instructions, modelId, guardrailId, guardrailsEnabled, memoryConfig, tools = [], canvas } = body;
+
+    const existing = await repo.getAgent(id);
+
+    const updated = await manager.updateAgent(id, {
+      name,
+      instructions,
+      modelId,
+      guardrailId,
+      memoryConfig,
+    });
+
+    if (guardrailsEnabled && guardrailId) {
+      await manager.attachGuardrails(id, guardrailId);
+    } else if (!guardrailsEnabled && existing?.guardrailId) {
+      await manager.detachGuardrails(id);
     }
-    
+
+    if (memoryConfig) {
+      await manager.configureMemory(id, memoryConfig);
+    }
+
+    if (tools.length > 0) {
+      await manager.bindTools(id, tools);
+    }
+
     await manager.prepareAgent(id);
-    
-    return NextResponse.json({ 
-      agent,
-      message: 'Agent updated successfully' 
+
+    const now = new Date().toISOString();
+    const storedAlias = existing?.aliasId || (await manager.createAlias(id, 'prod'));
+    await repo.saveAgent({
+      agentId: id,
+      aliasId: storedAlias,
+      name: name || existing?.name || updated.agentName || 'Agent',
+      description: body.description ?? existing?.description,
+      instructions: instructions ?? existing?.instructions ?? '',
+      modelId: modelId ?? existing?.modelId ?? updated.foundationModel!,
+      guardrailId: guardrailsEnabled ? guardrailId : undefined,
+      guardrailsEnabled,
+      memoryConfig: memoryConfig ?? existing?.memoryConfig,
+      canvas: canvas || existing?.canvas || { nodes: [], edges: [] },
+      canvasS3Key: existing?.canvasS3Key,
+      tools,
+      status: updated.agentStatus,
+      createdAt: existing?.createdAt || now,
+      updatedAt: now,
+    });
+
+    return NextResponse.json({
+      agent: updated,
+      aliasId: storedAlias,
+      message: 'Agent updated successfully'
     });
   } catch (error: any) {
     console.error('Error updating agent:', error);

@@ -3,7 +3,7 @@
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Zap, Globe, Wrench, Trash2, Play } from 'lucide-react';
+import { Zap, Globe, Wrench, Trash2, Play, Copy } from 'lucide-react';
 
 interface ConnectorCardProps {
   connector: {
@@ -17,9 +17,31 @@ interface ConnectorCardProps {
   };
   onTest?: (id: string) => void;
   onDelete?: (id: string) => void;
+  onCopy?: (value: string) => void;
 }
 
-export function ConnectorCard({ connector, onTest, onDelete }: ConnectorCardProps) {
+export function ConnectorCard({ connector, onTest, onDelete, onCopy }: ConnectorCardProps) {
+  function ClipboardField({ label, value, onCopy }: { label: string; value: string; onCopy?: (value: string) => void }) {
+    return (
+      <div className="text-xs text-gray-500 bg-gray-50 border rounded p-2 flex items-center justify-between gap-2">
+        <div className="flex-1 min-w-0">
+          <div className="font-semibold text-gray-600 mb-1">{label}</div>
+          <div className="font-mono truncate">{value}</div>
+        </div>
+        {onCopy && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="text-gray-500 hover:text-orange-600"
+            onClick={() => onCopy(value)}
+          >
+            <Copy className="w-3 h-3" />
+          </Button>
+        )}
+      </div>
+    );
+  }
   const getIcon = () => {
     switch (connector.type) {
       case 'lambda':
@@ -84,22 +106,44 @@ export function ConnectorCard({ connector, onTest, onDelete }: ConnectorCardProp
 
       <p className="text-sm text-gray-600 mb-3">{connector.description}</p>
 
-      {connector.type === 'lambda' && connector.metadata?.lambdaArn && (
-        <div className="text-xs text-gray-500 font-mono bg-gray-50 p-2 rounded truncate">
-          {connector.metadata.lambdaArn}
-        </div>
+      {connector.metadata?.lambdaArn && (
+        <ClipboardField
+          label="Lambda ARN"
+          value={connector.metadata.lambdaArn}
+          onCopy={onCopy}
+        />
       )}
 
-      {connector.type === 'openapi' && connector.metadata?.apiUrl && (
-        <div className="text-xs text-gray-500 font-mono bg-gray-50 p-2 rounded truncate">
-          {connector.metadata.apiUrl}
-        </div>
+      {connector.metadata?.openapiUrl && (
+        <ClipboardField
+          label="OpenAPI URL"
+          value={connector.metadata.openapiUrl}
+          onCopy={onCopy}
+        />
       )}
 
-      {connector.type === 'mcp' && connector.metadata?.serverUrl && (
-        <div className="text-xs text-gray-500 font-mono bg-gray-50 p-2 rounded truncate">
-          {connector.metadata.serverUrl}
-        </div>
+      {connector.metadata?.schemaKey && (
+        <ClipboardField
+          label="Schema Key"
+          value={connector.metadata.schemaKey}
+          onCopy={onCopy}
+        />
+      )}
+
+      {connector.metadata?.mcpServerUrl && (
+        <ClipboardField
+          label="MCP Server"
+          value={connector.metadata.mcpServerUrl}
+          onCopy={onCopy}
+        />
+      )}
+
+      {connector.metadata?.secretRef && (
+        <ClipboardField
+          label="Secret Ref"
+          value={connector.metadata.secretRef}
+          onCopy={onCopy}
+        />
       )}
 
       {connector.lastTested && (

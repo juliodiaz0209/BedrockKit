@@ -1,26 +1,35 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { v4 as uuidv4 } from 'uuid';
 import { DynamoDBManager } from '@/lib/aws/dynamodb';
 import { LambdaManager } from '@/lib/aws/lambda';
 import { S3Manager } from '@/lib/aws/s3';
-import { v4 as uuidv4 } from 'uuid';
+import { ConnectorRepository } from '@/lib/connectors/repository';
+import { ConnectorRecord } from '@/lib/connectors/types';
+import { SecretStore } from '@/lib/aws/secret-store';
+import { GatewayManager } from '@/lib/aws/gateway';
 
 const getManagers = () => {
   const region = process.env.AWS_REGION || 'us-east-1';
   const tableName = process.env.CONNECTORS_TABLE_NAME || 'bedrockkit-connectors';
   const bucketName = process.env.S3_BUCKET_NAME || 'bedrockkit-artifacts';
-  
+  const secretsPrefix = process.env.SECRETS_PREFIX || 'bedrockkit/connectors';
+
   return {
+    region,
     db: new DynamoDBManager(region, tableName),
     lambda: new LambdaManager(region),
     s3: new S3Manager(region, bucketName),
+    gateway: new GatewayManager({ bucket: bucketName, s3: new S3Manager(region, bucketName) }),
+    secretStore: new SecretStore({ s3Manager: new S3Manager(region, bucketName), prefix: secretsPrefix }),
+    repo: new ConnectorRepository({ db: new DynamoDBManager(region, tableName) }),
   };
 };
 
 export async function GET() {
   try {
-    const { db } = getManagers();
-    const connectors = await db.scan();
-    
+    const { repo } = getManagers();
+    const connectors = await repo.list();
+
     return NextResponse.json({ connectors });
   } catch (error: any) {
     console.error('Error listing connectors:', error);
@@ -34,7 +43,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { name, description, type, lambdaCode, openApiSchema, mcpServerUrl } = body;
+    const { name, description, type, lambdaCode, openApiSchema, mcpServerUrl, mcpToken } = body;
 
     if (!name || !description || !type) {
       return NextResponse.json(
@@ -43,9 +52,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { db, lambda, s3 } = getManagers();
+    const { repo, lambda, s3, secretStore, gateway } = getManagers();
     const connectorId = uuidv4();
     let resourceArn = '';
+    let artifactKey: string | undefined;
+    let secretRef: string | undefined;
+    const metadata: ConnectorRecord['metadata'] = {};
 
     if (type === 'LAMBDA') {
       if (!lambdaCode) {
@@ -54,6 +66,14 @@ export async function POST(request: NextRequest) {
           { status: 400 }
         );
       }
+
+      const zipBuffer = await gateway.buildLambdaZip({
+        handler: 'index.handler',
+        runtime: 'nodejs20.x',
+        code: lambdaCode,
+      });
+
+      const packageUri = await gateway.uploadLambdaPackage('shared', connectorId, zipBuffer);
 
       const functionName = `bedrockkit-${name.toLowerCase().replace(/\s+/g, '-')}`;
       const roleArn = process.env.LAMBDA_ROLE_ARN || '';
@@ -64,8 +84,12 @@ export async function POST(request: NextRequest) {
         handler: 'index.handler',
         runtime: 'nodejs20.x',
         roleArn,
-        code: lambdaCode,
+        s3Bucket: packageUri.bucket,
+        s3Key: packageUri.key,
       });
+
+      metadata.lambdaArn = resourceArn;
+      metadata.packageUri = packageUri.uri;
     } else if (type === 'OPENAPI') {
       if (!openApiSchema) {
         return NextResponse.json(
@@ -76,6 +100,9 @@ export async function POST(request: NextRequest) {
 
       const key = `openapi-schemas/${connectorId}.json`;
       resourceArn = await s3.uploadFile(key, openApiSchema, 'application/json');
+      artifactKey = key;
+      metadata.openapiUrl = body.openApiUrl;
+      metadata.schemaKey = key;
     } else if (type === 'MCP') {
       if (!mcpServerUrl) {
         return NextResponse.json(
@@ -84,18 +111,27 @@ export async function POST(request: NextRequest) {
         );
       }
       resourceArn = mcpServerUrl;
+      metadata.mcpServerUrl = mcpServerUrl;
+      if (mcpToken) {
+        secretRef = await secretStore.save(`mcp/${connectorId}`, mcpToken);
+        metadata.secretRef = secretRef;
+      }
     }
 
-    const connector = {
+    const connector: ConnectorRecord = {
       id: connectorId,
       name,
       description,
       type,
       resourceArn,
+      artifactKey,
+      secretRef,
+      metadata,
       createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     };
 
-    await db.putItem(connector);
+    await repo.save(connector);
 
     return NextResponse.json({ 
       connector,

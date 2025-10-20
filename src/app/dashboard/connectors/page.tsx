@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Plug, Plus, Trash2 } from 'lucide-react';
+import { Plug, Plus, Trash2, Copy } from 'lucide-react';
 
 interface Connector {
   id: string;
@@ -13,12 +13,21 @@ interface Connector {
   description: string;
   type: 'LAMBDA' | 'OPENAPI' | 'MCP';
   resourceArn: string;
+  artifactKey?: string;
+  metadata?: {
+    lambdaArn?: string;
+    openapiUrl?: string;
+    schemaKey?: string;
+    mcpServerUrl?: string;
+    secretRef?: string;
+  };
   createdAt: string;
 }
 
 export default function ConnectorsPage() {
   const [connectors, setConnectors] = useState<Connector[]>([]);
   const [loading, setLoading] = useState(true);
+  const [copyMessage, setCopyMessage] = useState<string | null>(null);
 
   useEffect(() => {
     fetchConnectors();
@@ -34,6 +43,12 @@ export default function ConnectorsPage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleCopy = (value: string) => {
+    navigator.clipboard.writeText(value);
+    setCopyMessage('Copied to clipboard');
+    setTimeout(() => setCopyMessage(null), 1500);
   };
 
   const deleteConnector = async (id: string) => {
@@ -96,6 +111,13 @@ export default function ConnectorsPage() {
           </Link>
         </div>
 
+        {copyMessage && (
+          <div className="mb-4 text-sm text-green-600 flex items-center gap-2">
+            <Copy className="w-4 h-4" />
+            {copyMessage}
+          </div>
+        )}
+
         {loading ? (
           <div className="text-center py-12">
             <p className="text-gray-500">Loading connectors...</p>
@@ -135,9 +157,30 @@ export default function ConnectorsPage() {
                   <p className="text-sm text-gray-600 mb-3">
                     {connector.description}
                   </p>
-                  <p className="text-xs text-gray-400 mb-4 truncate">
-                    {connector.resourceArn}
-                  </p>
+                  <div className="space-y-2 mb-4">
+                    <ClipboardRow label="Resource" value={connector.resourceArn} onCopy={handleCopy} />
+                    {connector.artifactKey && (
+                      <ClipboardRow label="Artifact" value={connector.artifactKey} onCopy={handleCopy} />
+                    )}
+                    {connector.metadata?.lambdaArn && (
+                      <ClipboardRow label="Lambda" value={connector.metadata.lambdaArn} onCopy={handleCopy} />
+                    )}
+                    {connector.metadata?.packageUri && (
+                      <ClipboardRow label="Package" value={connector.metadata.packageUri} onCopy={handleCopy} />
+                    )}
+                    {connector.metadata?.openapiUrl && (
+                      <ClipboardRow label="OpenAPI URL" value={connector.metadata.openapiUrl} onCopy={handleCopy} />
+                    )}
+                    {connector.metadata?.schemaKey && (
+                      <ClipboardRow label="Schema" value={connector.metadata.schemaKey} onCopy={handleCopy} />
+                    )}
+                    {connector.metadata?.mcpServerUrl && (
+                      <ClipboardRow label="MCP Server" value={connector.metadata.mcpServerUrl} onCopy={handleCopy} />
+                    )}
+                    {connector.metadata?.secretRef && (
+                      <ClipboardRow label="Secret" value={connector.metadata.secretRef} onCopy={handleCopy} mask />
+                    )}
+                  </div>
                   <div className="flex gap-2">
                     <Button variant="outline" size="sm" className="flex-1">
                       Test
@@ -156,6 +199,36 @@ export default function ConnectorsPage() {
           </div>
         )}
       </main>
+    </div>
+  );
+}
+
+function ClipboardRow({
+  label,
+  value,
+  onCopy,
+  mask = false,
+}: {
+  label: string;
+  value: string;
+  onCopy: (value: string) => void;
+  mask?: boolean;
+}) {
+  return (
+    <div className="text-xs text-gray-500 bg-gray-50 border rounded p-2 flex items-center gap-2">
+      <div className="flex-1 min-w-0">
+        <div className="font-semibold text-gray-600 mb-1">{label}</div>
+        <div className={`font-mono truncate ${mask ? 'blur-sm hover:blur-none transition' : ''}`}>{value}</div>
+      </div>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        className="text-gray-500 hover:text-orange-600"
+        onClick={() => onCopy(value)}
+      >
+        <Copy className="w-3 h-3" />
+      </Button>
     </div>
   );
 }

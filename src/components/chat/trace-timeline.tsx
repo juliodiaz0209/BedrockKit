@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ChevronDown, ChevronUp, Clock, Database, Zap, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { ChevronDown, ChevronUp, Clock, Database, Zap, AlertCircle, CheckCircle2 } from 'lucide-react';
 
 export interface TraceStep {
   id: string;

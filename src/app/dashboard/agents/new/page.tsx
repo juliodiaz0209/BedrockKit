@@ -21,6 +21,7 @@ export default function NewAgentPage() {
   const [nodes, setNodes] = useState<Node[]>([]);
   const [edges, setEdges] = useState<Edge[]>([]);
   const [selectedNode, setSelectedNode] = useState<Node | null>(null);
+  const [tools, setTools] = useState<any[]>([]);
 
   useEffect(() => {
     fetchModels();
@@ -47,6 +48,7 @@ export default function NewAgentPage() {
       },
       data: {
         label: `${type.charAt(0).toUpperCase() + type.slice(1)}`,
+        aliasId: type === 'agent' ? `alias-${timestamp}` : undefined,
       },
     };
     setNodes((nds) => [...nds, newNode]);
@@ -57,12 +59,22 @@ export default function NewAgentPage() {
       nds.map((node) => (node.id === nodeId ? { ...node, data } : node))
     );
     setSelectedNode((node) => (node?.id === nodeId ? { ...node, data } : node));
+
+    setTools((current) => {
+      const withoutNode = current.filter((tool) => tool.nodeId !== nodeId);
+      if (data.toolType) {
+        return [...withoutNode, { nodeId, ...data }];
+      }
+      return withoutNode;
+    });
+
   }, []);
 
   const handleNodeDelete = useCallback((nodeId: string) => {
     setNodes((nds) => nds.filter((node) => node.id !== nodeId));
     setEdges((eds) => eds.filter((edge) => edge.source !== nodeId && edge.target !== nodeId));
     setSelectedNode(null);
+    setTools((current) => current.filter((tool) => tool.nodeId !== nodeId));
   }, []);
 
   const handleSave = async () => {
@@ -86,13 +98,30 @@ export default function NewAgentPage() {
     setLoading(true);
 
     try {
-      const config = {
+    const config = {
         name: agentName,
         description: primaryAgent.data.label || '',
         instructions: primaryAgent.data.instructions,
         modelId: primaryAgent.data.modelId,
-        hasMemory: primaryAgent.data.hasMemory || false,
-        hasGuardrails: primaryAgent.data.hasGuardrails || false,
+      guardrailId: primaryAgent.data.guardrailId,
+      guardrailsEnabled: primaryAgent.data.hasGuardrails || false,
+      memoryConfig: {
+        shortTerm: primaryAgent.data.hasMemory || false,
+        longTerm: primaryAgent.data.hasLongTerm || false,
+      },
+      tools: tools
+        .filter((tool) => tool.toolType)
+        .map((tool) => ({
+          nodeId: tool.nodeId,
+          name: tool.label || tool.nodeId,
+          description: tool.description,
+          type: tool.toolType?.toUpperCase(),
+          lambdaArn: tool.lambdaArn,
+          openApiSchema: tool.openapiSchema,
+          openapiUrl: tool.openapiUrl,
+          mcpServerUrl: tool.mcpUrl,
+          mcpToken: tool.mcpToken,
+        })),
         canvas: {
           nodes,
           edges,

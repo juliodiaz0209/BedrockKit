@@ -7,7 +7,7 @@ import {
   ScanCommand,
   UpdateItemCommand,
 } from '@aws-sdk/client-dynamodb';
-import { marshall, unmarshall } from '@aws-sdk/util-dynamodb';
+import { AttributeValue, marshall, unmarshall } from '@aws-sdk/util-dynamodb';
 
 export class DynamoDBManager {
   private client: DynamoDBClient;
@@ -45,7 +45,7 @@ export class DynamoDBManager {
     const command = new QueryCommand({
       TableName: this.tableName,
       KeyConditionExpression: keyConditionExpression,
-      ExpressionAttributeValues: marshall(expressionAttributeValues),
+      ExpressionAttributeValues: marshall(expressionAttributeValues) as Record<string, AttributeValue>,
       IndexName: indexName,
     });
 

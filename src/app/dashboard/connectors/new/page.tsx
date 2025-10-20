@@ -19,7 +19,9 @@ export default function NewConnectorPage() {
     description: '',
     lambdaCode: '',
     openApiSchema: '',
+    openApiUrl: '',
     mcpServerUrl: '',
+    mcpToken: '',
   });
 
   const generateStub = async () => {
@@ -149,30 +151,54 @@ export default function NewConnectorPage() {
               )}
 
               {type === 'OPENAPI' && (
-                <div>
-                  <Label htmlFor="openApiSchema">OpenAPI Schema (JSON) *</Label>
-                  <Textarea
-                    id="openApiSchema"
-                    value={formData.openApiSchema}
-                    onChange={(e) => setFormData({ ...formData, openApiSchema: e.target.value })}
-                    placeholder='{ "openapi": "3.0.0", ... }'
-                    rows={12}
-                    className="font-mono text-xs"
-                    required
-                  />
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="openApiUrl">API Base URL *</Label>
+                    <Input
+                      id="openApiUrl"
+                      value={formData.openApiUrl}
+                      onChange={(e) => setFormData({ ...formData, openApiUrl: e.target.value })}
+                      placeholder="https://api.example.com"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="openApiSchema">OpenAPI Schema (JSON) *</Label>
+                    <Textarea
+                      id="openApiSchema"
+                      value={formData.openApiSchema}
+                      onChange={(e) => setFormData({ ...formData, openApiSchema: e.target.value })}
+                      placeholder='{ "openapi": "3.0.0", ... }'
+                      rows={12}
+                      className="font-mono text-xs"
+                      required
+                    />
+                  </div>
                 </div>
               )}
 
               {type === 'MCP' && (
-                <div>
-                  <Label htmlFor="mcpServerUrl">MCP Server URL *</Label>
-                  <Input
-                    id="mcpServerUrl"
-                    value={formData.mcpServerUrl}
-                    onChange={(e) => setFormData({ ...formData, mcpServerUrl: e.target.value })}
-                    placeholder="https://api.example.com/mcp"
-                    required
-                  />
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="mcpServerUrl">MCP Server URL *</Label>
+                    <Input
+                      id="mcpServerUrl"
+                      value={formData.mcpServerUrl}
+                      onChange={(e) => setFormData({ ...formData, mcpServerUrl: e.target.value })}
+                      placeholder="https://api.example.com/mcp"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="mcpToken">Authentication Token (Optional)</Label>
+                    <Input
+                      id="mcpToken"
+                      type="password"
+                      value={formData.mcpToken}
+                      onChange={(e) => setFormData({ ...formData, mcpToken: e.target.value })}
+                      placeholder="Bearer token or API key"
+                    />
+                  </div>
                 </div>
               )}
 

@@ -13,7 +13,9 @@ export interface LambdaToolConfig {
   handler: string;
   runtime: string;
   roleArn: string;
-  code: string;
+  code?: string;
+  s3Bucket?: string;
+  s3Key?: string;
 }
 
 export class LambdaManager {
@@ -30,9 +32,14 @@ export class LambdaManager {
       Runtime: config.runtime as any,
       Role: config.roleArn,
       Handler: config.handler,
-      Code: {
-        ZipFile: Buffer.from(config.code),
-      },
+      Code: config.s3Bucket && config.s3Key
+        ? {
+            S3Bucket: config.s3Bucket,
+            S3Key: config.s3Key,
+          }
+        : {
+            ZipFile: Buffer.from(config.code || ''),
+          },
       Timeout: 30,
       MemorySize: 256,
     });

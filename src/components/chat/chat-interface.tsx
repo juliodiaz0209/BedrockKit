@@ -5,7 +5,8 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Send, User, Bot } from 'lucide-react';
+import { Switch } from '@/components/ui/switch';
+import { Send, User, Bot, Shield, Brain, Eraser } from 'lucide-react';
 import { ThinkingIndicator } from './thinking-indicator';
 import { TraceTimeline, TraceStep } from './trace-timeline';
 
@@ -22,6 +23,11 @@ interface ChatInterfaceProps {
   agentAliasId: string;
   sessionId: string;
   onSessionIdChange?: (sessionId: string) => void;
+  guardrailsEnabled?: boolean;
+  onGuardrailsToggle?: (enabled: boolean) => void;
+  memoryConfig?: { shortTerm: boolean; longTerm: boolean };
+  onMemoryToggle?: (config: { shortTerm: boolean; longTerm: boolean }) => void;
+  onClearMemory?: () => void;
 }
 
 export function ChatInterface({
@@ -29,12 +35,31 @@ export function ChatInterface({
   agentAliasId,
   sessionId,
   onSessionIdChange,
+  guardrailsEnabled,
+  onGuardrailsToggle,
+  memoryConfig,
+  onMemoryToggle,
+  onClearMemory,
 }: ChatInterfaceProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [currentTraces, setCurrentTraces] = useState<TraceStep[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [localGuardrails, setLocalGuardrails] = useState(guardrailsEnabled ?? false);
+  const [memoryState, setMemoryState] = useState<{ shortTerm: boolean; longTerm: boolean }>(
+    memoryConfig ?? { shortTerm: false, longTerm: false }
+  );
+
+  useEffect(() => {
+    setLocalGuardrails(guardrailsEnabled ?? false);
+  }, [guardrailsEnabled]);
+
+  useEffect(() => {
+    if (memoryConfig) {
+      setMemoryState(memoryConfig);
+    }
+  }, [memoryConfig]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -134,6 +159,68 @@ export function ChatInterface({
   return (
     <div className="flex flex-col h-full gap-4">
       <Card className="flex-1 flex flex-col overflow-hidden">
+        <div className="border-b border-gray-100 bg-gray-50 px-4 py-3 flex items-center gap-6">
+          <div className="flex items-center gap-2">
+            <div className="flex items-center justify-center w-8 h-8 rounded-full bg-orange-100 text-orange-700">
+              <Shield className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="text-xs uppercase text-gray-500">Guardrails</p>
+              <p className="text-sm font-medium text-gray-800">Content Safety</p>
+            </div>
+          </div>
+          <Switch
+            checked={localGuardrails}
+            onCheckedChange={(value) => {
+              setLocalGuardrails(value);
+              onGuardrailsToggle?.(value);
+            }}
+          />
+          <div className="flex items-center gap-2 border-l border-gray-200 pl-6">
+            <div className="flex items-center justify-center w-8 h-8 rounded-full bg-orange-100 text-orange-700">
+              <Brain className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="text-xs uppercase text-gray-500">Memory</p>
+              <div className="flex items-center gap-4">
+                <label className="flex items-center gap-2 text-sm text-gray-700">
+                  <Switch
+                    checked={memoryState.shortTerm}
+                    onCheckedChange={(value) => {
+                      const next = { ...memoryState, shortTerm: value };
+                      setMemoryState(next);
+                      onMemoryToggle?.(next);
+                    }}
+                  />
+                  Short-term
+                </label>
+                <label className="flex items-center gap-2 text-sm text-gray-700">
+                  <Switch
+                    checked={memoryState.longTerm}
+                    onCheckedChange={(value) => {
+                      const next = { ...memoryState, longTerm: value };
+                      setMemoryState(next);
+                      onMemoryToggle?.(next);
+                    }}
+                  />
+                  Long-term
+                </label>
+              </div>
+            </div>
+          </div>
+          <div className="ml-auto">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => onClearMemory?.()}
+              className="flex items-center gap-2"
+            >
+              <Eraser className="w-4 h-4" />
+              Clear Session Memory
+            </Button>
+          </div>
+        </div>
         <ScrollArea className="flex-1 p-4" ref={scrollRef}>
           <div className="space-y-4">
             {messages.map((message) => (

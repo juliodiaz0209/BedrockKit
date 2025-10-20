@@ -20,7 +20,32 @@ export function ConnectorForm({ onSubmit, onCancel }: ConnectorFormProps) {
   const [formData, setFormData] = useState({
     name: '',
     description: '',
-    lambdaArn: '',
+    lambdaCode: `// Auto-generated Lambda function stub
+exports.handler = async (event) => {
+  console.log('Event:', JSON.stringify(event, null, 2));
+
+  const { apiPath, parameters } = event;
+
+  try {
+    // TODO: Implement your tool logic here
+
+    return {
+      statusCode: 200,
+      body: JSON.stringify({
+        message: 'Success',
+        result: {}
+      })
+    };
+  } catch (error) {
+    return {
+      statusCode: 500,
+      body: JSON.stringify({
+        error: error.message
+      })
+    };
+  }
+};
+`,
     openApiSchema: '',
     openApiUrl: '',
     mcpServerUrl: '',
@@ -36,10 +61,10 @@ export function ConnectorForm({ onSubmit, onCancel }: ConnectorFormProps) {
         name: formData.name,
         description: formData.description,
         type,
-        ...(type === 'lambda' && { lambdaArn: formData.lambdaArn }),
+        ...(type === 'lambda' && { lambdaCode: formData.lambdaCode }),
         ...(type === 'openapi' && {
           openApiSchema: formData.openApiSchema,
-          apiUrl: formData.openApiUrl,
+          openApiUrl: formData.openApiUrl,
         }),
         ...(type === 'mcp' && {
           mcpServerUrl: formData.mcpServerUrl,
@@ -147,41 +172,25 @@ export const handler = async (event) => {
 
           {type === 'lambda' && (
             <div className="space-y-4">
-              <div>
-                <Label htmlFor="lambdaArn">Lambda Function ARN *</Label>
-                <Input
-                  id="lambdaArn"
-                  value={formData.lambdaArn}
-                  onChange={(e) => setFormData({ ...formData, lambdaArn: e.target.value })}
-                  placeholder="arn:aws:lambda:us-east-1:123456789012:function:my-function"
-                  required
-                />
-                <p className="text-xs text-gray-500 mt-1">
-                  The ARN of your Lambda function
-                </p>
+              <div className="flex items-center justify-between mb-2">
+                <Label htmlFor="lambdaCode">Lambda Function Code *</Label>
+                <Button type="button" variant="outline" size="sm" onClick={handleGenerateStub}>
+                  <Upload className="w-4 h-4 mr-2" />
+                  Regenerate Stub
+                </Button>
               </div>
-
-              <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-                <div className="flex items-start gap-3">
-                  <Zap className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
-                  <div className="flex-1">
-                    <h4 className="font-medium text-blue-900 mb-1">Need a Lambda function?</h4>
-                    <p className="text-sm text-blue-700 mb-3">
-                      Download a starter stub and deploy it to AWS Lambda
-                    </p>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={handleGenerateStub}
-                      className="bg-white"
-                    >
-                      <Upload className="w-4 h-4 mr-2" />
-                      Generate Stub Code
-                    </Button>
-                  </div>
-                </div>
-              </div>
+              <Textarea
+                id="lambdaCode"
+                value={formData.lambdaCode}
+                onChange={(e) => setFormData({ ...formData, lambdaCode: e.target.value })}
+                placeholder="exports.handler = async (event) => { ... }"
+                rows={14}
+                className="font-mono text-xs"
+                required
+              />
+              <p className="text-xs text-gray-500">
+                Paste or edit the Lambda function source. It will be packaged and deployed automatically.
+              </p>
             </div>
           )}
 

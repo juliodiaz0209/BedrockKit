@@ -117,6 +117,37 @@ export class BedrockKitStack extends cdk.Stack {
     evalsTable.grantReadWriteData(lambdaRole);
     artifactsBucket.grantReadWrite(lambdaRole);
 
+    // Grant Secrets Manager read permissions to Lambda role
+    lambdaRole.addToPolicy(
+      new iam.PolicyStatement({
+        effect: iam.Effect.ALLOW,
+        actions: [
+          'secretsmanager:GetSecretValue',
+          'secretsmanager:DescribeSecret',
+        ],
+        resources: [`arn:aws:secretsmanager:${this.region}:${this.account}:secret:bedrockkit/*`],
+      })
+    );
+
+    // MCP Gateway Lambda Function
+    const mcpGatewayFunction = new lambda.Function(this, 'MCPGatewayFunction', {
+      functionName: 'bedrockkit-mcp-gateway',
+      runtime: lambda.Runtime.NODEJS_20_X,
+      handler: 'index.handler',
+      code: lambda.Code.fromAsset('lambda/mcp-gateway'),
+      role: lambdaRole,
+      timeout: cdk.Duration.seconds(60),
+      memorySize: 512,
+      environment: {
+        S3_BUCKET_NAME: artifactsBucket.bucketName,
+        NODE_OPTIONS: '--enable-source-maps',
+      },
+      description: 'MCP Gateway for BedrockKit - bridges Bedrock Agents with MCP servers',
+    });
+
+    // Grant Bedrock Agent permission to invoke MCP Gateway
+    mcpGatewayFunction.grantInvoke(bedrockAgentRole);
+
     // Cognito User Pool
     const userPool = new cognito.UserPool(this, 'UserPool', {
       userPoolName: 'bedrockkit-users',
@@ -205,6 +236,12 @@ export class BedrockKitStack extends cdk.Stack {
     new cdk.CfnOutput(this, 'EvalsTableName', {
       value: evalsTable.tableName,
       description: 'DynamoDB Evals Table',
+    });
+
+    new cdk.CfnOutput(this, 'MCPGatewayFunctionArn', {
+      value: mcpGatewayFunction.functionArn,
+      description: 'ARN of the MCP Gateway Lambda Function',
+      exportName: 'BedrockKitMCPGatewayArn',
     });
   }
 }

@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Trash2 } from 'lucide-react';
+import { Switch } from '@/components/ui/switch';
 
 interface PropertiesPanelProps {
   node: Node | null;
@@ -111,26 +112,54 @@ export function PropertiesPanel({
                 />
               </div>
 
-              <div className="space-y-2">
-                <label className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={formData.hasMemory || false}
-                    onChange={(e) => setFormData({ ...formData, hasMemory: e.target.checked })}
-                    className="w-4 h-4 text-orange-600 rounded focus:ring-orange-500"
-                  />
-                  <span className="text-sm">Enable Memory</span>
-                </label>
+              <div>
+                <Label>Guardrail ID</Label>
+                <Input
+                  value={formData.guardrailId || ''}
+                  onChange={(e) => setFormData({ ...formData, guardrailId: e.target.value })}
+                  placeholder="gr-xxxxxxxx"
+                />
+              </div>
 
-                <label className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    checked={formData.hasGuardrails || false}
-                    onChange={(e) => setFormData({ ...formData, hasGuardrails: e.target.checked })}
-                    className="w-4 h-4 text-orange-600 rounded focus:ring-orange-500"
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-gray-900">Enable Short-Term Memory</p>
+                    <p className="text-xs text-gray-500">Stores session summary for continuity</p>
+                  </div>
+                  <Switch
+                    checked={formData.hasMemory || false}
+                    onCheckedChange={(checked) =>
+                      setFormData({ ...formData, hasMemory: checked })
+                    }
                   />
-                  <span className="text-sm">Enable Guardrails</span>
-                </label>
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-gray-900">Enable Long-Term Memory</p>
+                    <p className="text-xs text-gray-500">Requires knowledge base integration</p>
+                  </div>
+                  <Switch
+                    checked={formData.hasLongTerm || false}
+                    onCheckedChange={(checked) =>
+                      setFormData({ ...formData, hasLongTerm: checked })
+                    }
+                  />
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-gray-900">Enable Guardrails</p>
+                    <p className="text-xs text-gray-500">Applies Bedrock Guardrails policies</p>
+                  </div>
+                  <Switch
+                    checked={formData.hasGuardrails || false}
+                    onCheckedChange={(checked) =>
+                      setFormData({ ...formData, hasGuardrails: checked })
+                    }
+                  />
+                </div>
               </div>
             </>
           )}
@@ -172,24 +201,47 @@ export function PropertiesPanel({
               )}
 
               {formData.toolType === 'openapi' && (
-                <div>
-                  <Label>OpenAPI Schema URL</Label>
-                  <Input
-                    value={formData.openapiUrl || ''}
-                    onChange={(e) => setFormData({ ...formData, openapiUrl: e.target.value })}
-                    placeholder="https://..."
-                  />
+                <div className="space-y-3">
+                  <div>
+                    <Label>OpenAPI Schema URL</Label>
+                    <Input
+                      value={formData.openapiUrl || ''}
+                      onChange={(e) => setFormData({ ...formData, openapiUrl: e.target.value })}
+                      placeholder="https://..."
+                    />
+                  </div>
+                  <div>
+                    <Label>Schema JSON</Label>
+                    <Textarea
+                      value={formData.openapiSchema || ''}
+                      onChange={(e) => setFormData({ ...formData, openapiSchema: e.target.value })}
+                      placeholder='{ "openapi": "3.0.0", ... }'
+                      rows={6}
+                      className="font-mono text-xs"
+                    />
+                  </div>
                 </div>
               )}
 
               {formData.toolType === 'mcp' && (
-                <div>
-                  <Label>MCP Server URL</Label>
-                  <Input
-                    value={formData.mcpUrl || ''}
-                    onChange={(e) => setFormData({ ...formData, mcpUrl: e.target.value })}
-                    placeholder="https://..."
-                  />
+                <div className="space-y-3">
+                  <div>
+                    <Label>MCP Server URL</Label>
+                    <Input
+                      value={formData.mcpUrl || ''}
+                      onChange={(e) => setFormData({ ...formData, mcpUrl: e.target.value })}
+                      placeholder="https://..."
+                    />
+                  </div>
+                  <div>
+                    <Label>Auth Token (optional)</Label>
+                    <Input
+                      value={formData.mcpToken || ''}
+                      onChange={(e) => setFormData({ ...formData, mcpToken: e.target.value })}
+                      placeholder="Bearer ..."
+                      type="password"
+                    />
+                  </div>
                 </div>
               )}
             </>
@@ -247,6 +299,13 @@ export function PropertiesPanel({
             <Label>Node Type</Label>
             <Input value={node.type || 'unknown'} disabled className="bg-gray-100" />
           </div>
+
+          {formData.aliasId && (
+            <div>
+              <Label>Alias</Label>
+              <Input value={formData.aliasId} disabled className="bg-gray-100 font-mono" />
+            </div>
+          )}
 
           <div className="pt-4 border-t">
             <Label className="mb-2 block">Raw Data (JSON)</Label>

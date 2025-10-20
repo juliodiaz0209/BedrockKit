@@ -163,7 +163,18 @@ export class AgentCoreManager {
     return response.agent!;
   }
 
-  async bindTools(agentId: string, tools: ToolConfig[]): Promise<void> {
+  async bindTools(agentId: string, tools: ToolConfig[], preserveExisting = false): Promise<void> {
+    await this.prepareAgent(agentId);
+
+    const existingGroups = await this.listActionGroups(agentId);
+    if (!preserveExisting) {
+      for (const group of existingGroups) {
+        if (group.actionGroupId) {
+          await this.deleteActionGroup(agentId, group.actionGroupId);
+        }
+      }
+    }
+
     for (const tool of tools) {
       await this.bindSingleTool(agentId, tool);
     }
@@ -380,8 +391,8 @@ export class AgentCoreManager {
 
   async prepareAgent(agentId: string): Promise<void> {
     // Wait for agent to be ready for preparation (NOT_PREPARED state)
-    await this.waitForAgentStatus(agentId, [AgentStatus.NOT_PREPARED]);
-    
+    await this.waitForAgentStatus(agentId, [AgentStatus.NOT_PREPARED, AgentStatus.PREPARED]);
+
     const command = new PrepareAgentCommand({
       agentId,
     });

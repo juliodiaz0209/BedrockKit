@@ -34,6 +34,10 @@ export const AgentNode = memo(({ data, selected }: NodeProps) => {
         <div className="text-xs text-blue-600 mt-1 font-medium">✓ Guardrails Active</div>
       )}
 
+      {data.aliasId && (
+        <div className="text-[10px] text-gray-400 mt-1 font-mono">Alias: {data.aliasId}</div>
+      )}
+
       <Handle type="source" position={Position.Bottom} className="w-3 h-3 bg-orange-500" />
     </div>
   );

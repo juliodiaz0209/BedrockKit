@@ -1,0 +1,19 @@
+{
+  "name": "bedrockkit-mcp-gateway",
+  "version": "1.0.0",
+  "description": "MCP Gateway Lambda for BedrockKit",
+  "main": "index.ts",
+  "type": "module",
+  "scripts": {
+    "build": "tsc"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.645.0",
+    "@aws-sdk/client-secrets-manager": "^3.645.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0"
+  }
+}
+

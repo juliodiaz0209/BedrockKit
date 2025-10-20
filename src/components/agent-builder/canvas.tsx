@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState, useEffect } from 'react';
+import { useCallback, useState } from 'react';
 import ReactFlow, {
   Node,
   Edge,
@@ -43,28 +43,14 @@ export function AgentCanvas({
   onEdgesChange,
   onNodeSelect,
 }: AgentCanvasProps) {
-  const [nodes, setNodes] = useState<Node[]>(externalNodes);
-  const [edges, setEdges] = useState<Edge[]>(externalEdges);
   const [selectedNode, setSelectedNode] = useState<Node | null>(null);
-
-  // Sync external nodes/edges with internal state
-  useEffect(() => {
-    setNodes(externalNodes);
-  }, [externalNodes, setNodes]);
-
-  useEffect(() => {
-    setEdges(externalEdges);
-  }, [externalEdges, setEdges]);
 
   const onConnect = useCallback(
     (params: Connection) => {
-      setEdges((eds) => {
-        const newEdges = addEdge({ ...params, animated: true }, eds);
-        onEdgesChange?.(newEdges);
-        return newEdges;
-      });
+      const newEdges = addEdge({ ...params, animated: true }, externalEdges);
+      onEdgesChange?.(newEdges);
     },
-    [onEdgesChange]
+    [externalEdges, onEdgesChange]
   );
 
   const handleNodeClick = useCallback(
@@ -82,37 +68,31 @@ export function AgentCanvas({
 
   const onNodesChangeWrapper = useCallback(
     (changes: NodeChange[]) => {
-      setNodes((nds) => {
-        const updatedNodes = applyNodeChanges(changes, nds);
+      const updatedNodes = applyNodeChanges(changes, externalNodes);
 
-        if (selectedNode && !updatedNodes.some((node) => node.id === selectedNode.id)) {
-          setSelectedNode(null);
-          onNodeSelect?.(null);
-        }
+      if (selectedNode && !updatedNodes.some((node) => node.id === selectedNode.id)) {
+        setSelectedNode(null);
+        onNodeSelect?.(null);
+      }
 
-        onNodesChange?.(updatedNodes);
-        return updatedNodes;
-      });
+      onNodesChange?.(updatedNodes);
     },
-    [onNodesChange, onNodeSelect, selectedNode]
+    [externalNodes, onNodesChange, onNodeSelect, selectedNode]
   );
 
   const onEdgesChangeWrapper = useCallback(
     (changes: EdgeChange[]) => {
-      setEdges((eds) => {
-        const updatedEdges = applyEdgeChanges(changes, eds);
-        onEdgesChange?.(updatedEdges);
-        return updatedEdges;
-      });
+      const updatedEdges = applyEdgeChanges(changes, externalEdges);
+      onEdgesChange?.(updatedEdges);
     },
-    [onEdgesChange]
+    [externalEdges, onEdgesChange]
   );
 
   return (
     <div className="w-full h-full bg-gray-50 rounded-lg border-2 border-gray-200">
       <ReactFlow
-        nodes={nodes}
-        edges={edges}
+        nodes={externalNodes}
+        edges={externalEdges}
         onNodesChange={onNodesChangeWrapper}
         onEdgesChange={onEdgesChangeWrapper}
         onConnect={onConnect}
