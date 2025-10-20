@@ -23,20 +23,31 @@ export default function AgentsPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let mounted = true;
+    
+    const fetchAgents = async () => {
+      try {
+        const response = await fetch('/api/agents', { 
+          next: { revalidate: 60 },
+          cache: 'force-cache'
+        });
+        const data = await response.json();
+        if (mounted) {
+          setAgents(data.agents || []);
+          setLoading(false);
+        }
+      } catch (error) {
+        console.error('Error fetching agents:', error);
+        if (mounted) setLoading(false);
+      }
+    };
+    
     fetchAgents();
+    
+    return () => {
+      mounted = false;
+    };
   }, []);
-
-  const fetchAgents = async () => {
-    try {
-      const response = await fetch('/api/agents');
-      const data = await response.json();
-      setAgents(data.agents || []);
-    } catch (error) {
-      console.error('Error fetching agents:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const deleteAgent = async (agentId: string) => {
     if (!confirm('Are you sure you want to delete this agent?')) return;
@@ -72,8 +83,26 @@ export default function AgentsPage() {
       <main className="max-w-7xl mx-auto px-6 py-8">
 
         {loading ? (
-          <div className="text-center py-12">
-            <p className="text-gray-500">Loading agents...</p>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[1, 2, 3].map((i) => (
+              <Card key={i} className="animate-pulse">
+                <CardHeader className="pb-3">
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="w-10 h-10 rounded-lg bg-gray-200" />
+                  </div>
+                  <div className="h-6 bg-gray-200 rounded w-3/4" />
+                </CardHeader>
+                <CardContent>
+                  <div className="h-4 bg-gray-200 rounded w-full mb-2" />
+                  <div className="h-4 bg-gray-200 rounded w-2/3 mb-4" />
+                  <div className="flex gap-2">
+                    <div className="h-8 bg-gray-200 rounded flex-1" />
+                    <div className="h-8 bg-gray-200 rounded flex-1" />
+                    <div className="h-8 bg-gray-200 rounded w-8" />
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
           </div>
         ) : agents.length === 0 ? (
           <Card>

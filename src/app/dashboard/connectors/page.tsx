@@ -30,20 +30,31 @@ export default function ConnectorsPage() {
   const [copyMessage, setCopyMessage] = useState<string | null>(null);
 
   useEffect(() => {
+    let mounted = true;
+    
+    const fetchConnectors = async () => {
+      try {
+        const response = await fetch('/api/connectors', {
+          next: { revalidate: 60 },
+          cache: 'force-cache'
+        });
+        const data = await response.json();
+        if (mounted) {
+          setConnectors(data.connectors || []);
+          setLoading(false);
+        }
+      } catch (error) {
+        console.error('Error fetching connectors:', error);
+        if (mounted) setLoading(false);
+      }
+    };
+    
     fetchConnectors();
+    
+    return () => {
+      mounted = false;
+    };
   }, []);
-
-  const fetchConnectors = async () => {
-    try {
-      const response = await fetch('/api/connectors');
-      const data = await response.json();
-      setConnectors(data.connectors || []);
-    } catch (error) {
-      console.error('Error fetching connectors:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleCopy = (value: string) => {
     navigator.clipboard.writeText(value);
@@ -109,8 +120,26 @@ export default function ConnectorsPage() {
         )}
 
         {loading ? (
-          <div className="text-center py-12">
-            <p className="text-gray-500">Loading connectors...</p>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[1, 2, 3].map((i) => (
+              <Card key={i} className="animate-pulse">
+                <CardHeader>
+                  <div className="flex items-start justify-between">
+                    <div className="space-y-2">
+                      <div className="h-5 bg-gray-200 rounded w-32" />
+                      <div className="h-4 bg-gray-200 rounded w-16" />
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="h-4 bg-gray-200 rounded w-full mb-4" />
+                  <div className="flex gap-2">
+                    <div className="h-8 bg-gray-200 rounded flex-1" />
+                    <div className="h-8 bg-gray-200 rounded w-8" />
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
           </div>
         ) : connectors.length === 0 ? (
           <Card>

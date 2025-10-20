@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, memo } from 'react';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -36,18 +36,39 @@ export default function DashboardPage() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    // Fetch stats
-    Promise.all([
-      fetch('/api/agents').then(r => r.json()).catch(() => ({ agents: [] })),
-      fetch('/api/connectors').then(r => r.json()).catch(() => ({ connectors: [] })),
-    ]).then(([agentsData, connectorsData]) => {
-      setStats({
-        agents: agentsData.agents?.length || 0,
-        connectors: connectorsData.connectors?.length || 0,
-        conversations: 0,
-      });
-      setIsLoading(false);
-    });
+    let mounted = true;
+    
+    // Fetch stats in parallel but don't block render
+    const fetchStats = async () => {
+      try {
+        const [agentsData, connectorsData] = await Promise.all([
+          fetch('/api/agents', { cache: 'force-cache', next: { revalidate: 60 } })
+            .then(r => r.json())
+            .catch(() => ({ agents: [] })),
+          fetch('/api/connectors', { cache: 'force-cache', next: { revalidate: 60 } })
+            .then(r => r.json())
+            .catch(() => ({ connectors: [] })),
+        ]);
+        
+        if (mounted) {
+          setStats({
+            agents: agentsData.agents?.length || 0,
+            connectors: connectorsData.connectors?.length || 0,
+            conversations: 0,
+          });
+          setIsLoading(false);
+        }
+      } catch (error) {
+        console.error('Error fetching stats:', error);
+        if (mounted) setIsLoading(false);
+      }
+    };
+    
+    fetchStats();
+    
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   const agentTemplates: AgentTemplate[] = [

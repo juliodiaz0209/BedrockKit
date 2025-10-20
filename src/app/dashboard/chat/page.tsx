@@ -1,5 +1,3 @@
-'use client';
-
 import { Card, CardContent } from '@/components/ui/card';
 import { MessageSquare, Sparkles } from 'lucide-react';
 import Link from 'next/link';
