@@ -18,6 +18,7 @@ import {
   MemoryConfiguration,
 } from '@aws-sdk/client-bedrock-agent';
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
+import { LambdaClient, AddPermissionCommand } from '@aws-sdk/client-lambda';
 
 export interface AgentConfig {
   name: string;
@@ -55,6 +56,7 @@ export interface GatewayToolConfig {
 export class AgentCoreManager {
   private client: BedrockAgentClient;
   private s3Client: S3Client;
+  private lambdaClient: LambdaClient;
   private agentRoleArn: string;
   private region: string;
   private artifactsBucket?: string;
@@ -62,6 +64,7 @@ export class AgentCoreManager {
   constructor(region: string, agentRoleArn: string, artifactsBucket?: string) {
     this.client = new BedrockAgentClient({ region });
     this.s3Client = new S3Client({ region });
+    this.lambdaClient = new LambdaClient({ region });
     this.agentRoleArn = agentRoleArn;
     this.region = region;
     this.artifactsBucket = artifactsBucket;
@@ -169,23 +172,39 @@ export class AgentCoreManager {
   }
 
   async updateAgent(agentId: string, config: Partial<AgentConfig>): Promise<Agent> {
-    // Sanitize agent name if provided
-    const sanitizedName = config.name ? config.name.replace(/[^a-zA-Z0-9_-]/g, '-').replace(/^-+|-+$/g, '') : undefined;
+    // Fetch current agent to preserve existing values
+    const currentAgent = await this.getAgent(agentId);
     
-    // Ensure description is not empty if provided
-    const description = config.description?.trim() || undefined;
+    // Sanitize agent name - use provided or current
+    const agentName = config.name 
+      ? config.name.replace(/[^a-zA-Z0-9_-]/g, '-').replace(/^-+|-+$/g, '')
+      : currentAgent.agentName!;
+    
+    // Use provided values or fall back to current values
+    const instruction = config.instructions ?? currentAgent.instruction;
+    const foundationModel = config.modelId ?? currentAgent.foundationModel;
+    const description = config.description?.trim() || currentAgent.description;
+    
+    // Validate required fields
+    if (!instruction || instruction.trim().length === 0) {
+      throw new Error('Agent instruction cannot be empty');
+    }
+    
+    if (!foundationModel) {
+      throw new Error('Foundation model is required');
+    }
     
     const command = new UpdateAgentCommand({
       agentId,
-      agentName: sanitizedName,
-      instruction: config.instructions,
-      foundationModel: config.modelId,
+      agentName,
+      instruction,
+      foundationModel,
       agentResourceRoleArn: this.agentRoleArn,
-      description: description,
+      description,
       guardrailConfiguration: config.guardrailId ? {
         guardrailIdentifier: config.guardrailId,
         guardrailVersion: 'DRAFT',
-      } : undefined,
+      } : currentAgent.guardrailConfiguration,
     });
 
     const response = await this.client.send(command);
@@ -209,6 +228,30 @@ export class AgentCoreManager {
 
     for (const tool of tools) {
       await this.bindSingleTool(agentId, tool);
+    }
+  }
+
+  private async grantLambdaInvokePermission(lambdaArn: string, agentId: string): Promise<void> {
+    try {
+      const functionName = lambdaArn.split(':').pop()!;
+      const statementId = `bedrock-agent-${agentId}-${Date.now()}`;
+      
+      await this.lambdaClient.send(
+        new AddPermissionCommand({
+          FunctionName: functionName,
+          StatementId: statementId,
+          Action: 'lambda:InvokeFunction',
+          Principal: 'bedrock.amazonaws.com',
+          SourceArn: `arn:aws:bedrock:${this.region}:${await this.getAccountId()}:agent/${agentId}`,
+        })
+      );
+      console.log(`Granted Lambda invoke permission to agent ${agentId} for function ${functionName}`);
+    } catch (error: any) {
+      if (error.name === 'ResourceConflictException') {
+        console.log('Lambda permission already exists, continuing...');
+      } else {
+        console.warn('Failed to grant Lambda permission:', error.message);
+      }
     }
   }
 
@@ -237,6 +280,9 @@ export class AgentCoreManager {
       if (!functionSchema) {
         throw new Error(`Lambda tool "${tool.name}" must include a function schema definition`);
       }
+
+      // Grant Lambda invoke permission before creating action group
+      await this.grantLambdaInvokePermission(lambdaArn, agentId);
 
       const command = new CreateAgentActionGroupCommand({
         agentId,
