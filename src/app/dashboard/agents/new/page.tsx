@@ -161,28 +161,28 @@ export default function NewAgentPage() {
     <div className="min-h-screen bg-black">
       {/* Page Header - Dark professional theme */}
       <div className="bg-surface-card/50 border-b border-border-primary backdrop-blur-sm">
-        <div className="px-6 py-8">
+        <div className="px-6 py-6">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-text-primary mb-2">Agent Builder</h1>
-              <p className="text-text-secondary">Create and configure custom AI agents with visual workflow builder</p>
+              <h1 className="text-2xl font-bold text-text-primary mb-1">Agent Builder</h1>
+              <p className="text-sm text-text-secondary">Create and configure custom AI agents with visual workflow builder</p>
             </div>
             <div className="flex gap-3">
-              <Button 
-                onClick={handleSave} 
-                disabled={loading} 
+              <Button
+                onClick={handleSave}
+                disabled={loading}
                 className="btn-primary hover-lift-glow"
               >
-                <Save className="w-5 h-5 mr-3" />
+                <Save className="w-4 h-4 mr-2" />
                 {loading ? 'Saving...' : 'Save Agent'}
               </Button>
-              <Button 
-                onClick={handleTest} 
-                disabled={loading} 
+              <Button
+                onClick={handleTest}
+                disabled={loading}
                 variant="outline"
                 className="hover-lift-glow"
               >
-                <Play className="w-5 h-5 mr-3" />
+                <Play className="w-4 h-4 mr-2" />
                 Test
               </Button>
             </div>
@@ -190,7 +190,7 @@ export default function NewAgentPage() {
         </div>
       </div>
 
-      <main className="px-6 py-8 h-[calc(100vh-120px)]">
+      <main className="px-6 py-6 h-[calc(100vh-120px)]">
         <Link href="/dashboard/agents" className="focus-visible-ring keyboard-nav">
           <Button variant="ghost" className="mb-6 hover-lift-glow">
             <ArrowLeft className="w-5 h-5 mr-3" />
@@ -198,19 +198,19 @@ export default function NewAgentPage() {
           </Button>
         </Link>
 
-        <Card className="card-elevated hover-lift-glow p-6 mb-6">
-          <div className="flex items-center gap-6">
+        <Card className="card-elevated hover-lift-glow p-4 mb-4">
+          <div className="flex items-center gap-4">
             <div className="flex-1">
-              <Label htmlFor="agentName" className="text-text-primary font-medium">Agent Name</Label>
+              <Label htmlFor="agentName" className="text-text-primary font-medium text-sm">Agent Name</Label>
               <Input
                 id="agentName"
                 value={agentName}
                 onChange={(e) => setAgentName(e.target.value)}
                 placeholder="My Customer Service Agent"
-                className="mt-2 bg-surface-elevated border-border-primary text-text-primary placeholder:text-text-tertiary focus:border-primary-500"
+                className="mt-1 bg-surface-elevated border-border-primary text-text-primary placeholder:text-text-tertiary focus:border-primary-500"
               />
             </div>
-            <div className="text-sm text-text-secondary space-y-1">
+            <div className="text-xs text-text-secondary space-y-1">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 bg-primary-500 rounded-full"></span>
                 Nodes: {nodes.length}
@@ -223,12 +223,12 @@ export default function NewAgentPage() {
           </div>
         </Card>
 
-        <div className="grid grid-cols-12 gap-4 h-[calc(100%-120px)]">
+        <div className="grid grid-cols-12 gap-3 h-[calc(100%-120px)]">
           <div className="col-span-2">
             <ToolPalette onAddNode={handleAddNode} />
           </div>
 
-          <div className="col-span-7 h-full">
+          <div className="col-span-8 h-full">
             <AgentCanvas
               nodes={nodes}
               edges={edges}
@@ -238,7 +238,7 @@ export default function NewAgentPage() {
             />
           </div>
 
-          <div className="col-span-3 overflow-y-auto">
+          <div className="col-span-2 overflow-y-auto">
             <PropertiesPanel
               node={selectedNode}
               models={models}

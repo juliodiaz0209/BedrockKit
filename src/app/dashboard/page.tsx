@@ -146,31 +146,31 @@ export default function DashboardPage() {
     <div className="min-h-screen bg-black">
       {/* Page Header - Dark professional theme */}
       <div className="bg-surface-card/50 border-b border-border-primary backdrop-blur-sm">
-        <div className="px-6 py-8">
-          <h1 className="text-3xl font-bold text-text-primary mb-2">Welcome back</h1>
-          <p className="text-text-secondary">Build production-ready AI agents with AWS Bedrock</p>
+        <div className="px-6 py-6">
+          <h1 className="text-2xl font-bold text-text-primary mb-1">Welcome back</h1>
+          <p className="text-sm text-text-secondary">Build production-ready AI agents with AWS Bedrock</p>
         </div>
       </div>
 
-      <div className="space-y-12 px-6 py-8">
+      <div className="space-y-6 px-6 py-6">
         {/* Stats - Dark professional with neon energy ring aesthetic */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {/* Agents Card */}
-          <div className="group relative overflow-hidden card-elevated hover-lift-glow min-h-card">
+          <div className="group relative overflow-hidden card-elevated hover-lift-glow min-h-[140px]">
             <div className="absolute inset-0 bg-gradient-to-br from-primary-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            <div className="relative p-6">
-              <div className="flex items-center justify-between mb-4">
+            <div className="relative p-4">
+              <div className="flex items-center justify-between mb-3">
                 <p className="text-sm font-medium text-text-secondary">Total Agents</p>
-                <div className="p-2.5 rounded-lg bg-gradient-to-br from-primary-500/10 to-accent-500/10 neon-ring">
-                  <Bot className="w-5 h-5 text-primary-500" />
+                <div className="p-2 rounded-lg bg-gradient-to-br from-primary-500/10 to-accent-500/10 neon-ring">
+                  <Bot className="w-4 h-4 text-primary-500" />
                 </div>
               </div>
-              <div className="space-y-3">
-                <p className={`text-4xl font-bold tracking-tight ${isLoading ? 'loading-skeleton h-10' : 'text-text-primary'}`}>
+              <div className="space-y-2">
+                <p className={`text-3xl font-bold tracking-tight ${isLoading ? 'loading-skeleton h-8' : 'text-text-primary'}`}>
                   {!isLoading && stats.agents}
                 </p>
                 <div className="flex items-center gap-2 text-xs text-status-success">
-                  <TrendingUp className="w-4 h-4" />
+                  <TrendingUp className="w-3 h-3" />
                   <span className="font-medium">Active and ready</span>
                 </div>
               </div>
@@ -178,21 +178,21 @@ export default function DashboardPage() {
           </div>
 
           {/* Connectors Card */}
-          <div className="group relative overflow-hidden card-elevated hover-lift-glow min-h-card">
+          <div className="group relative overflow-hidden card-elevated hover-lift-glow min-h-[140px]">
             <div className="absolute inset-0 bg-gradient-to-br from-accent-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            <div className="relative p-6">
-              <div className="flex items-center justify-between mb-4">
+            <div className="relative p-4">
+              <div className="flex items-center justify-between mb-3">
                 <p className="text-sm font-medium text-text-secondary">Connectors</p>
-                <div className="p-2.5 rounded-lg bg-gradient-to-br from-accent-500/10 to-primary-500/10 neon-ring">
-                  <Plug className="w-5 h-5 text-accent-500" />
+                <div className="p-2 rounded-lg bg-gradient-to-br from-accent-500/10 to-primary-500/10 neon-ring">
+                  <Plug className="w-4 h-4 text-accent-500" />
                 </div>
               </div>
-              <div className="space-y-3">
-                <p className={`text-4xl font-bold tracking-tight ${isLoading ? 'loading-skeleton h-10' : 'text-text-primary'}`}>
+              <div className="space-y-2">
+                <p className={`text-3xl font-bold tracking-tight ${isLoading ? 'loading-skeleton h-8' : 'text-text-primary'}`}>
                   {!isLoading && stats.connectors}
                 </p>
                 <div className="flex items-center gap-2 text-xs text-text-tertiary">
-                  <Sparkles className="w-4 h-4" />
+                  <Sparkles className="w-3 h-3" />
                   <span className="font-medium">Integrations available</span>
                 </div>
               </div>
@@ -200,21 +200,21 @@ export default function DashboardPage() {
           </div>
 
           {/* Conversations Card */}
-          <div className="group relative overflow-hidden card-elevated hover-lift-glow min-h-card">
+          <div className="group relative overflow-hidden card-elevated hover-lift-glow min-h-[140px]">
             <div className="absolute inset-0 bg-gradient-to-br from-accent-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            <div className="relative p-6">
-              <div className="flex items-center justify-between mb-4">
+            <div className="relative p-4">
+              <div className="flex items-center justify-between mb-3">
                 <p className="text-sm font-medium text-text-secondary">This Month</p>
-                <div className="p-2.5 rounded-lg bg-gradient-to-br from-accent-500/10 to-primary-500/10 neon-ring">
-                  <MessageSquare className="w-5 h-5 text-accent-500" />
+                <div className="p-2 rounded-lg bg-gradient-to-br from-accent-500/10 to-primary-500/10 neon-ring">
+                  <MessageSquare className="w-4 h-4 text-accent-500" />
                 </div>
               </div>
-              <div className="space-y-3">
-                <p className={`text-4xl font-bold tracking-tight ${isLoading ? 'loading-skeleton h-10' : 'text-text-primary'}`}>
+              <div className="space-y-2">
+                <p className={`text-3xl font-bold tracking-tight ${isLoading ? 'loading-skeleton h-8' : 'text-text-primary'}`}>
                   {!isLoading && stats.conversations}
                 </p>
                 <div className="flex items-center gap-2 text-xs text-text-tertiary">
-                  <Clock className="w-4 h-4" />
+                  <Clock className="w-3 h-3" />
                   <span className="font-medium">Conversations</span>
                 </div>
               </div>
@@ -224,22 +224,22 @@ export default function DashboardPage() {
 
         {/* Quick Actions - Dark professional with neon energy ring aesthetic */}
         <div>
-          <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="text-2xl font-bold tracking-tight text-text-primary">Quick Actions</h2>
-              <p className="text-text-secondary mt-2">Get started with common tasks</p>
+              <h2 className="text-xl font-bold tracking-tight text-text-primary">Quick Actions</h2>
+              <p className="text-sm text-text-secondary mt-1">Get started with common tasks</p>
             </div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {quickActions.map((action) => {
               const Icon = action.icon;
               return (
                 <Link key={action.title} href={action.href} className="focus-visible-ring keyboard-nav">
-                  <div className="group relative overflow-hidden card-elevated hover-lift-glow min-h-card cursor-pointer">
+                  <div className="group relative overflow-hidden card-elevated hover-lift-glow min-h-[160px] cursor-pointer">
                     {/* Neon Energy Ring Background on Hover */}
                     <div className={`absolute inset-0 bg-gradient-to-br ${action.color} opacity-0 group-hover:opacity-10 transition-opacity duration-300`} />
                     
-                    <div className="relative p-6 space-y-6">
+                    <div className="relative p-4 space-y-4">
                       <div className={`w-16 h-16 rounded-xl bg-gradient-to-br ${action.color} flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300 neon-ring`}>
                         <Icon className="w-8 h-8 text-white" />
                       </div>
@@ -262,11 +262,11 @@ export default function DashboardPage() {
         </div>
 
         {/* Agent Templates - Dark professional with neon energy ring aesthetic */}
-        <div className="space-y-8">
+        <div className="space-y-6">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-2xl font-bold tracking-tight text-text-primary">Create a workflow</h2>
-              <p className="text-text-secondary mt-2">
+              <h2 className="text-xl font-bold tracking-tight text-text-primary">Create a workflow</h2>
+              <p className="text-sm text-text-secondary mt-1">
                 Build a chat agent workflow with custom logic and tools
               </p>
             </div>
@@ -278,16 +278,16 @@ export default function DashboardPage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {agentTemplates.map((template) => {
               const Icon = template.icon;
               return (
                 <Link key={template.id} href={template.href} className="focus-visible-ring keyboard-nav">
-                  <div className="group relative overflow-hidden card-elevated hover-lift-glow min-h-card cursor-pointer">
+                  <div className="group relative overflow-hidden card-elevated hover-lift-glow min-h-[160px] cursor-pointer">
                     {/* Neon Energy Ring Background */}
                     <div className="absolute inset-0 bg-gradient-to-br from-primary-500/5 to-accent-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                     
-                    <div className="relative p-6 space-y-6">
+                    <div className="relative p-4 space-y-4">
                       <div className="flex items-start justify-between">
                         <div className="p-3 rounded-xl bg-gradient-to-br from-primary-500/10 to-accent-500/10 border border-primary-500/20 neon-ring">
                           <Icon className="w-6 h-6 text-primary-500" />
@@ -326,24 +326,24 @@ export default function DashboardPage() {
 
         {/* Recent Activity - Dark professional with neon energy ring aesthetic */}
         <div className="card-elevated overflow-hidden">
-          <div className="border-b border-border-primary px-6 py-5 bg-surface-elevated/30">
+          <div className="border-b border-border-primary px-4 py-4 bg-surface-elevated/30">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-lg bg-surface-elevated neon-ring">
-                  <Clock className="w-5 h-5 text-primary-500" />
+                <div className="p-2 rounded-lg bg-surface-elevated neon-ring">
+                  <Clock className="w-4 h-4 text-primary-500" />
                 </div>
                 <h3 className="font-semibold text-text-primary">Recent Activity</h3>
               </div>
               <span className="text-xs text-text-tertiary font-medium">Last 7 days</span>
             </div>
           </div>
-          <div className="p-8">
-            <div className="text-center py-16">
-              <div className="w-20 h-20 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-surface-elevated to-surface-card flex items-center justify-center neon-ring">
-                <Activity className="w-10 h-10 text-text-tertiary" />
+          <div className="p-6">
+            <div className="text-center py-12">
+              <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-surface-elevated to-surface-card flex items-center justify-center neon-ring">
+                <Activity className="w-8 h-8 text-text-tertiary" />
               </div>
-              <h4 className="font-semibold text-text-primary mb-2 text-lg">No recent activity</h4>
-              <p className="text-text-secondary">
+              <h4 className="font-semibold text-text-primary mb-2">No recent activity</h4>
+              <p className="text-sm text-text-secondary">
                 Start by creating your first agent or connector
               </p>
             </div>

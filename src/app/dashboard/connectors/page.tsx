@@ -83,24 +83,24 @@ export default function ConnectorsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-black">
       {/* Page Header */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-6 py-6">
+      <div className="bg-surface-card/50 border-b border-border-primary backdrop-blur-sm">
+        <div className="px-6 py-6">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Connectors</h1>
-              <p className="text-sm text-gray-600 mt-1">Manage Lambda, OpenAPI, and MCP integrations for your agents</p>
+              <h1 className="text-2xl font-bold text-text-primary">Connectors</h1>
+              <p className="text-sm text-text-secondary mt-1">Manage Lambda, OpenAPI, and MCP integrations for your agents</p>
             </div>
             <div className="flex gap-3">
-              <Link href="/dashboard/connectors/marketplace">
-                <Button variant="outline" className="border-gray-300 hover:bg-gray-50">
+              <Link href="/dashboard/connectors/marketplace" className="focus-visible-ring keyboard-nav">
+                <Button variant="outline" className="hover-lift-glow">
                   <Store className="w-4 h-4 mr-2" />
                   Marketplace
                 </Button>
               </Link>
-              <Link href="/dashboard/connectors/new">
-                <Button className="bg-gradient-to-r from-orange-600 to-pink-600 hover:from-orange-700 hover:to-pink-700">
+              <Link href="/dashboard/connectors/new" className="focus-visible-ring keyboard-nav">
+                <Button className="btn-primary hover-lift-glow">
                   <Plus className="w-4 h-4 mr-2" />
                   Add Connector
                 </Button>
@@ -110,7 +110,7 @@ export default function ConnectorsPage() {
         </div>
       </div>
 
-      <main className="max-w-7xl mx-auto px-6 py-8">
+      <main className="px-6 py-6">
 
         {copyMessage && (
           <div className="mb-4 text-sm text-green-600 flex items-center gap-2">
@@ -120,35 +120,37 @@ export default function ConnectorsPage() {
         )}
 
         {loading ? (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
             {[1, 2, 3].map((i) => (
-              <Card key={i} className="animate-pulse">
-                <CardHeader>
+              <Card key={i} className="loading-skeleton">
+                <CardHeader className="pb-2 px-4 pt-4">
                   <div className="flex items-start justify-between">
                     <div className="space-y-2">
-                      <div className="h-5 bg-gray-200 rounded w-32" />
-                      <div className="h-4 bg-gray-200 rounded w-16" />
+                      <div className="h-4 bg-surface-elevated rounded w-32" />
+                      <div className="h-3 bg-surface-elevated rounded w-16" />
                     </div>
                   </div>
                 </CardHeader>
-                <CardContent>
-                  <div className="h-4 bg-gray-200 rounded w-full mb-4" />
+                <CardContent className="px-4 pb-4">
+                  <div className="h-3 bg-surface-elevated rounded w-full mb-4" />
                   <div className="flex gap-2">
-                    <div className="h-8 bg-gray-200 rounded flex-1" />
-                    <div className="h-8 bg-gray-200 rounded w-8" />
+                    <div className="h-7 bg-surface-elevated rounded flex-1" />
+                    <div className="h-7 bg-surface-elevated rounded w-7" />
                   </div>
                 </CardContent>
               </Card>
             ))}
           </div>
         ) : connectors.length === 0 ? (
-          <Card>
+          <Card className="card-elevated hover-lift-glow">
             <CardContent className="py-12 text-center">
-              <Plug className="w-16 h-16 mx-auto text-gray-400 mb-4" />
-              <h3 className="text-xl font-semibold mb-2">No connectors yet</h3>
-              <p className="text-gray-600 mb-6">Add your first tool connector</p>
-              <Link href="/dashboard/connectors/new">
-                <Button>
+              <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-surface-elevated to-surface-card flex items-center justify-center neon-ring">
+                <Plug className="w-8 h-8 text-text-tertiary" />
+              </div>
+              <h3 className="text-xl font-semibold mb-2 text-text-primary">No connectors yet</h3>
+              <p className="text-text-secondary mb-6">Add your first tool connector</p>
+              <Link href="/dashboard/connectors/new" className="focus-visible-ring keyboard-nav">
+                <Button className="btn-primary hover-lift-glow">
                   <Plus className="w-4 h-4 mr-2" />
                   Add Connector
                 </Button>
@@ -156,14 +158,16 @@ export default function ConnectorsPage() {
             </CardContent>
           </Card>
         ) : (
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
             {connectors.map((connector) => (
-              <Card key={connector.id}>
-                <CardHeader>
+              <Card key={connector.id} className="card-elevated hover-lift-glow min-h-[200px]">
+                <CardHeader className="pb-2 px-4 pt-4">
                   <div className="flex items-start justify-between">
                     <div>
-                      <CardTitle className="flex items-center gap-2 mb-2">
-                        <Plug className="w-5 h-5 text-pink-600" />
+                      <CardTitle className="flex items-center gap-2 mb-2 text-text-primary">
+                        <div className="p-2 rounded-lg bg-gradient-to-br from-primary-500/10 to-accent-500/10 border border-primary-500/20 neon-ring">
+                          <Plug className="w-4 h-4 text-primary-500" />
+                        </div>
                         {connector.name}
                       </CardTitle>
                       <span className={`text-xs px-2 py-1 rounded-full ${getTypeColor(connector.type)}`}>
@@ -172,8 +176,8 @@ export default function ConnectorsPage() {
                     </div>
                   </div>
                 </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-gray-600 mb-3">
+                <CardContent className="px-4 pb-4">
+                  <p className="text-sm text-text-secondary mb-3">
                     {connector.description}
                   </p>
                   <div className="space-y-2 mb-4">
@@ -201,15 +205,16 @@ export default function ConnectorsPage() {
                     )}
                   </div>
                   <div className="flex gap-2">
-                    <Button variant="outline" size="sm" className="flex-1">
+                    <Button variant="outline" size="sm" className="flex-1 hover-lift-glow">
                       Test
                     </Button>
                     <Button
                       variant="outline"
                       size="sm"
                       onClick={() => deleteConnector(connector.id)}
+                      className="hover-lift-glow"
                     >
-                      <Trash2 className="w-4 h-4 text-red-600" />
+                      <Trash2 className="w-4 h-4 text-status-error" />
                     </Button>
                   </div>
                 </CardContent>
@@ -234,16 +239,16 @@ function ClipboardRow({
   mask?: boolean;
 }) {
   return (
-    <div className="text-xs text-gray-500 bg-gray-50 border rounded p-2 flex items-center gap-2">
+    <div className="text-xs text-text-tertiary bg-surface-elevated/50 border border-border-primary rounded p-2 flex items-center gap-2">
       <div className="flex-1 min-w-0">
-        <div className="font-semibold text-gray-600 mb-1">{label}</div>
+        <div className="font-semibold text-text-secondary mb-1">{label}</div>
         <div className={`font-mono truncate ${mask ? 'blur-sm hover:blur-none transition' : ''}`}>{value}</div>
       </div>
       <Button
         type="button"
         variant="ghost"
         size="icon"
-        className="text-gray-500 hover:text-orange-600"
+        className="text-text-tertiary hover:text-primary-500 hover-lift-glow"
         onClick={() => onCopy(value)}
       >
         <Copy className="w-3 h-3" />

@@ -52,28 +52,28 @@ export default function ConnectorMarketplacePage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-black">
       {/* Page Header */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-6 py-6">
+      <div className="bg-surface-card/50 border-b border-border-primary backdrop-blur-sm">
+        <div className="px-6 py-6">
           <div className="flex items-center gap-4 mb-4">
-            <Link href="/dashboard/connectors">
-              <Button variant="ghost" size="sm" className="gap-2">
+            <Link href="/dashboard/connectors" className="focus-visible-ring keyboard-nav">
+              <Button variant="ghost" size="sm" className="gap-2 hover-lift-glow">
                 <ArrowLeft className="w-4 h-4" />
                 Back
               </Button>
             </Link>
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Connector Marketplace</h1>
-            <p className="text-sm text-gray-600 mt-1">
+            <h1 className="text-2xl font-bold text-text-primary">Connector Marketplace</h1>
+            <p className="text-sm text-text-secondary mt-1">
               Pre-built integrations ready to use with your AI agents
             </p>
           </div>
         </div>
       </div>
 
-      <main className="max-w-7xl mx-auto px-6 py-8">
+      <main className="px-6 py-6">
 
         <Tabs defaultValue="marketplace" className="space-y-6">
           <TabsList>
@@ -103,7 +103,7 @@ export default function ConnectorMarketplacePage() {
                   variant={selectedCategory === category.id ? 'default' : 'outline'}
                   size="sm"
                   onClick={() => setSelectedCategory(category.id)}
-                  className={selectedCategory === category.id ? 'bg-orange-600 hover:bg-orange-700' : ''}
+                  className={selectedCategory === category.id ? 'btn-primary hover-lift-glow' : 'hover-lift-glow'}
                 >
                   {category.label} ({category.count})
                 </Button>
@@ -111,22 +111,22 @@ export default function ConnectorMarketplacePage() {
             </div>
 
             {/* Connector Grid */}
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
               {filteredTemplates.map((template) => (
-                <Card key={template.id} className="hover:shadow-lg transition-all hover:border-orange-500">
-                  <CardHeader>
+                <Card key={template.id} className="card-elevated hover-lift-glow min-h-[280px]">
+                  <CardHeader className="pb-2 px-4 pt-4">
                     <div className="flex items-start justify-between mb-2">
-                      <div className="text-4xl">{template.icon}</div>
-                      <Badge variant="outline" className="capitalize">
+                      <div className="text-3xl">{template.icon}</div>
+                      <Badge variant="outline" className="capitalize text-xs">
                         {template.type}
                       </Badge>
                     </div>
-                    <CardTitle className="text-xl">{template.name}</CardTitle>
-                    <p className="text-sm text-gray-600">{template.description}</p>
+                    <CardTitle className="text-lg text-text-primary">{template.name}</CardTitle>
+                    <p className="text-sm text-text-secondary">{template.description}</p>
                   </CardHeader>
-                  <CardContent className="space-y-4">
+                  <CardContent className="px-4 pb-4 space-y-3">
                     {/* Stats */}
-                    <div className="flex items-center gap-4 text-sm text-gray-600">
+                    <div className="flex items-center gap-4 text-sm text-text-tertiary">
                       <div className="flex items-center gap-1">
                         <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
                         <span>{template.stars.toLocaleString()}</span>
@@ -147,13 +147,13 @@ export default function ConnectorMarketplacePage() {
                     </div>
 
                     {/* Author */}
-                    <div className="text-xs text-gray-500">
+                    <div className="text-xs text-text-tertiary">
                       by {template.author}
                     </div>
 
                     {/* Install Button */}
                     <Button
-                      className="w-full bg-orange-600 hover:bg-orange-700"
+                      className="w-full btn-primary hover-lift-glow"
                       onClick={() => handleInstall(template)}
                       disabled={installing === template.id}
                     >
@@ -166,18 +166,18 @@ export default function ConnectorMarketplacePage() {
 
             {filteredTemplates.length === 0 && (
               <div className="text-center py-12">
-                <p className="text-gray-500">No connectors found matching your criteria</p>
+                <p className="text-text-tertiary">No connectors found matching your criteria</p>
               </div>
             )}
           </TabsContent>
 
           <TabsContent value="installed">
             <div className="text-center py-12">
-              <p className="text-gray-500 mb-4">
+              <p className="text-text-tertiary mb-4">
                 Your installed connectors will appear here
               </p>
-              <Link href="/dashboard/connectors">
-                <Button variant="outline">View My Connectors</Button>
+              <Link href="/dashboard/connectors" className="focus-visible-ring keyboard-nav">
+                <Button variant="outline" className="hover-lift-glow">View My Connectors</Button>
               </Link>
             </div>
           </TabsContent>

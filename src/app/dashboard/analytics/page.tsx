@@ -12,13 +12,13 @@ export default function AnalyticsPage() {
         </div>
       </div>
 
-      <main className="px-6 py-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <Card className="card-elevated hover-lift-glow">
-            <CardHeader className="pb-2">
+      <main className="px-6 py-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <Card className="card-elevated hover-lift-glow min-h-[100px]">
+            <CardHeader className="pb-1 px-4 pt-4">
               <CardTitle className="text-sm font-medium text-text-secondary">Total Requests</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="px-4 pb-4">
               <div className="text-2xl font-bold text-text-primary">0</div>
               <p className="text-xs text-text-tertiary flex items-center mt-1">
                 <TrendingUp className="w-3 h-3 mr-1" />
@@ -27,11 +27,11 @@ export default function AnalyticsPage() {
             </CardContent>
           </Card>
 
-          <Card className="card-elevated hover-lift-glow">
-            <CardHeader className="pb-2">
+          <Card className="card-elevated hover-lift-glow min-h-[100px]">
+            <CardHeader className="pb-1 px-4 pt-4">
               <CardTitle className="text-sm font-medium text-text-secondary">Avg. Response Time</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="px-4 pb-4">
               <div className="text-2xl font-bold text-text-primary">0ms</div>
               <p className="text-xs text-text-tertiary flex items-center mt-1">
                 <Clock className="w-3 h-3 mr-1" />
@@ -40,11 +40,11 @@ export default function AnalyticsPage() {
             </CardContent>
           </Card>
 
-          <Card className="card-elevated hover-lift-glow">
-            <CardHeader className="pb-2">
+          <Card className="card-elevated hover-lift-glow min-h-[100px]">
+            <CardHeader className="pb-1 px-4 pt-4">
               <CardTitle className="text-sm font-medium text-text-secondary">Success Rate</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="px-4 pb-4">
               <div className="text-2xl font-bold text-text-primary">100%</div>
               <p className="text-xs text-text-tertiary flex items-center mt-1">
                 <Activity className="w-3 h-3 mr-1" />
@@ -53,11 +53,11 @@ export default function AnalyticsPage() {
             </CardContent>
           </Card>
 
-          <Card className="card-elevated hover-lift-glow">
-            <CardHeader className="pb-2">
+          <Card className="card-elevated hover-lift-glow min-h-[100px]">
+            <CardHeader className="pb-1 px-4 pt-4">
               <CardTitle className="text-sm font-medium text-text-secondary">Active Agents</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className="px-4 pb-4">
               <div className="text-2xl font-bold text-text-primary">0</div>
               <p className="text-xs text-text-tertiary flex items-center mt-1">
                 <BarChart3 className="w-3 h-3 mr-1" />
