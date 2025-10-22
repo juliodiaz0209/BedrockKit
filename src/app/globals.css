@@ -1,9 +1,13 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
+    /* Light theme - fallback for non-dashboard pages */
     --background: 0 0% 100%;
     --foreground: 222.2 84% 4.9%;
     --card: 0 0% 100%;
@@ -27,33 +31,183 @@
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 0 0% 100%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 0 0% 100%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 0 0% 100%;
-    --primary: 24 100% 60%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 24 100% 60%;
+    /* Dark professional theme with neon energy ring aesthetic */
+    --background: 0 0% 3.9%;        /* #0a0a0a - Deep black */
+    --foreground: 0 0% 100%;        /* #ffffff - Pure white */
+    --card: 0 0% 6.7%;              /* #111111 - Card background */
+    --card-foreground: 0 0% 100%;   /* #ffffff - Card text */
+    --popover: 0 0% 6.7%;           /* #111111 - Popover background */
+    --popover-foreground: 0 0% 100%; /* #ffffff - Popover text */
+    --primary: 24 100% 60%;         /* #f97316 - Electric orange */
+    --primary-foreground: 0 0% 100%; /* #ffffff - Primary text */
+    --secondary: 0 0% 10.2%;        /* #1a1a1a - Secondary background */
+    --secondary-foreground: 0 0% 100%; /* #ffffff - Secondary text */
+    --muted: 0 0% 10.2%;            /* #1a1a1a - Muted background */
+    --muted-foreground: 0 0% 64.7%; /* #a3a3a3 - Muted text */
+    --accent: 0 0% 10.2%;           /* #1a1a1a - Accent background */
+    --accent-foreground: 0 0% 100%; /* #ffffff - Accent text */
+    --destructive: 0 62.8% 30.6%;   /* #dc2626 - Destructive */
+    --destructive-foreground: 0 0% 100%; /* #ffffff - Destructive text */
+    --border: 0 0% 14.9%;           /* #262626 - Border color */
+    --input: 0 0% 14.9%;            /* #262626 - Input border */
+    --ring: 217 91% 60%;            /* #3b82f6 - Electric blue focus ring */
+    --radius: 0.5rem;
   }
 }
 
 @layer base {
   * {
-    @apply border-border;
+    @apply border-border-primary;
   }
+  
+  html {
+    /* Smooth scrolling with reduced motion support */
+    scroll-behavior: smooth;
+  }
+  
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+  
   body {
     @apply bg-background text-foreground;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    font-variation-settings: 'slnt' 0;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  
+  /* Dashboard specific styling */
+  .dashboard-container {
+    @apply bg-surface-background text-text-primary;
+    min-height: 100vh;
+    background: #0a0a0a; /* Negro sólido profesional */
+  }
+}
+
+@layer components {
+  /* Neon Energy Ring Effects */
+  .neon-ring {
+    position: relative;
+  }
+  
+  .neon-ring::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    padding: 2px;
+    background: linear-gradient(45deg, #f97316, #3b82f6, #ec4899, #f97316);
+    background-size: 300% 300%;
+    animation: neon-rotate 3s linear infinite;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+  }
+  
+  @keyframes neon-rotate {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  
+  /* Glass morphism effects */
+  .glass-card {
+    @apply bg-surface-card/80 backdrop-blur-xl border border-border-primary/50;
+    box-shadow: 
+      0 8px 32px rgba(0, 0, 0, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+  
+  /* Hover lift with glow */
+  .hover-lift-glow {
+    @apply transition-all duration-300 ease-out;
+  }
+  
+  .hover-lift-glow:hover {
+    @apply transform -translate-y-1;
+    box-shadow: 
+      0 20px 40px rgba(0, 0, 0, 0.15),
+      0 0 20px rgba(249, 115, 22, 0.2);
+  }
+  
+  /* Focus states with accessibility */
+  .focus-visible-ring {
+    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-background;
+  }
+  
+  /* Keyboard navigation styles */
+  .keyboard-nav:focus-visible {
+    @apply outline-none ring-2 ring-accent-500 ring-offset-2 ring-offset-surface-background;
+  }
+  
+  /* Loading states */
+  .loading-skeleton {
+    @apply animate-pulse bg-surface-elevated rounded;
+  }
+  
+  /* Reduced motion support */
+  @media (prefers-reduced-motion: reduce) {
+    .neon-ring::before {
+      animation: none;
+    }
+    
+    .hover-lift-glow {
+      @apply transition-none;
+    }
+    
+    .hover-lift-glow:hover {
+      @apply transform-none;
+    }
+  }
+}
+
+@layer utilities {
+  /* Custom scrollbar for dark theme */
+  .scrollbar-dark {
+    scrollbar-width: thin;
+    scrollbar-color: #404040 #1a1a1a;
+  }
+  
+  .scrollbar-dark::-webkit-scrollbar {
+    width: 8px;
+  }
+  
+  .scrollbar-dark::-webkit-scrollbar-track {
+    background: #1a1a1a;
+    border-radius: 4px;
+  }
+  
+  .scrollbar-dark::-webkit-scrollbar-thumb {
+    background: #404040;
+    border-radius: 4px;
+  }
+  
+  .scrollbar-dark::-webkit-scrollbar-thumb:hover {
+    background: #525252;
+  }
+  
+  /* Text selection styling */
+  .text-selection {
+    @apply selection:bg-primary-500/20 selection:text-primary-100;
+  }
+  
+  /* Gradient text */
+  .gradient-text {
+    @apply bg-gradient-to-r from-primary-500 to-accent-500 bg-clip-text text-transparent;
+  }
+  
+  /* Neon glow text */
+  .neon-text {
+    text-shadow: 
+      0 0 5px currentColor,
+      0 0 10px currentColor,
+      0 0 15px currentColor,
+      0 0 20px currentColor;
   }
 }

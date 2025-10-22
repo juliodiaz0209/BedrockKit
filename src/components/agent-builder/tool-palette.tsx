@@ -41,48 +41,50 @@ const tools = [
 export function ToolPalette({ onAddNode }: ToolPaletteProps) {
   const getButtonClasses = (color: string) => {
     const colorMap: Record<string, string> = {
-      orange: 'border-orange-200 bg-orange-50 hover:bg-orange-100 hover:border-orange-400',
-      pink: 'border-pink-200 bg-pink-50 hover:bg-pink-100 hover:border-pink-400',
-      purple: 'border-purple-200 bg-purple-50 hover:bg-purple-100 hover:border-purple-400',
-      cyan: 'border-cyan-200 bg-cyan-50 hover:bg-cyan-100 hover:border-cyan-400',
+      orange: 'border-primary-500/30 bg-primary-500/10 hover:bg-primary-500/20 hover:border-primary-500/50 hover-lift-glow',
+      pink: 'border-accent-500/30 bg-accent-500/10 hover:bg-accent-500/20 hover:border-accent-500/50 hover-lift-glow',
+      purple: 'border-purple-500/30 bg-purple-500/10 hover:bg-purple-500/20 hover:border-purple-500/50 hover-lift-glow',
+      cyan: 'border-cyan-500/30 bg-cyan-500/10 hover:bg-cyan-500/20 hover:border-cyan-500/50 hover-lift-glow',
     };
-    return colorMap[color] || 'border-gray-200 bg-gray-50 hover:bg-gray-100 hover:border-gray-400';
+    return colorMap[color] || 'border-border-primary bg-surface-elevated hover:bg-surface-elevated/80 hover:border-border-accent hover-lift-glow';
   };
 
   const getIconClasses = (color: string) => {
     const colorMap: Record<string, string> = {
-      orange: 'text-orange-600',
-      pink: 'text-pink-600',
-      purple: 'text-purple-600',
-      cyan: 'text-cyan-600',
+      orange: 'text-primary-500',
+      pink: 'text-accent-500',
+      purple: 'text-purple-500',
+      cyan: 'text-cyan-500',
     };
-    return colorMap[color] || 'text-gray-600';
+    return colorMap[color] || 'text-text-tertiary';
   };
 
   return (
-    <Card className="p-4 bg-white">
-      <h3 className="font-semibold mb-3 text-gray-900">Node Library</h3>
-      <div className="space-y-2">
+    <Card className="card-elevated hover-lift-glow p-6">
+      <h3 className="font-semibold mb-4 text-text-primary text-lg">Node Library</h3>
+      <div className="space-y-3">
         {tools.map((tool) => {
           const Icon = tool.icon;
           return (
             <button
               key={tool.type}
               onClick={() => onAddNode(tool.type)}
-              className={`w-full p-3 rounded-lg border-2 transition-all text-left group ${getButtonClasses(tool.color)}`}
+              className={`w-full p-4 rounded-xl border-2 transition-all duration-300 text-left group focus-visible-ring keyboard-nav ${getButtonClasses(tool.color)}`}
             >
-              <div className="flex items-center gap-2 mb-1">
-                <Icon className={`w-4 h-4 ${getIconClasses(tool.color)}`} />
-                <span className="font-medium text-gray-900">{tool.label}</span>
+              <div className="flex items-center gap-3 mb-2">
+                <div className="p-2 rounded-lg bg-surface-card neon-ring">
+                  <Icon className={`w-5 h-5 ${getIconClasses(tool.color)}`} />
+                </div>
+                <span className="font-medium text-text-primary">{tool.label}</span>
               </div>
-              <div className="text-xs text-gray-600">{tool.description}</div>
+              <div className="text-sm text-text-secondary">{tool.description}</div>
             </button>
           );
         })}
       </div>
       
-      <div className="mt-4 p-3 bg-blue-50 rounded-lg text-xs text-gray-700">
-        <strong>Tip:</strong> Click to add nodes to canvas, then connect them by dragging edges.
+      <div className="mt-6 p-4 bg-surface-elevated/50 rounded-xl border border-border-primary text-sm text-text-secondary">
+        <strong className="text-text-primary">💡 Tip:</strong> Click to add nodes to canvas, then connect them by dragging edges.
       </div>
     </Card>
   );

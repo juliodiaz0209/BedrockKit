@@ -46,25 +46,28 @@ export function PropertiesPanel({
 
   if (!node) {
     return (
-      <Card className="p-4 bg-gray-50">
-        <div className="text-center text-gray-500 py-8">
-          <p className="text-sm">Select a node to edit properties</p>
+      <Card className="card-elevated hover-lift-glow p-6">
+        <div className="text-center text-text-tertiary py-12">
+          <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-surface-elevated to-surface-card flex items-center justify-center neon-ring">
+            <div className="w-8 h-8 bg-text-tertiary rounded-full"></div>
+          </div>
+          <p className="text-text-secondary">Select a node to edit properties</p>
         </div>
       </Card>
     );
   }
 
   return (
-    <Card className="p-4 bg-white">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="font-semibold text-gray-900">Properties</h3>
+    <Card className="card-elevated hover-lift-glow p-6">
+      <div className="flex items-center justify-between mb-6">
+        <h3 className="font-semibold text-text-primary text-lg">Properties</h3>
         <Button
           variant="ghost"
           size="sm"
           onClick={handleDelete}
-          className="text-red-600 hover:text-red-700 hover:bg-red-50"
+          className="text-status-error hover:text-status-error/80 hover:bg-status-error/10 hover-lift-glow"
         >
-          <Trash2 className="w-4 h-4" />
+          <Trash2 className="w-5 h-5" />
         </Button>
       </div>
 
@@ -74,13 +77,14 @@ export function PropertiesPanel({
           <TabsTrigger value="advanced">Advanced</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="general" className="space-y-4 mt-4">
+        <TabsContent value="general" className="space-y-6 mt-6">
           <div>
-            <Label>Label</Label>
+            <Label className="text-text-primary font-medium">Label</Label>
             <Input
               value={formData.label || ''}
               onChange={(e) => setFormData({ ...formData, label: e.target.value })}
               placeholder="Enter label..."
+              className="mt-2 bg-surface-elevated border-border-primary text-text-primary placeholder:text-text-tertiary focus:border-primary-500"
             />
           </div>
 
@@ -284,7 +288,7 @@ export function PropertiesPanel({
             </>
           )}
 
-          <Button onClick={handleUpdate} className="w-full">
+          <Button onClick={handleUpdate} className="w-full btn-primary hover-lift-glow">
             Update Node
           </Button>
         </TabsContent>

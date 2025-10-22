@@ -5,26 +5,28 @@ import { Button } from '@/components/ui/button';
 
 export default function ChatPage() {
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Page Header */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-6 py-6">
-          <h1 className="text-2xl font-bold text-gray-900">Chat</h1>
-          <p className="text-sm text-gray-600 mt-1">Talk with your AI agents</p>
+    <div className="min-h-screen bg-black">
+      {/* Page Header - Dark professional theme */}
+      <div className="bg-surface-card/50 border-b border-border-primary backdrop-blur-sm">
+        <div className="px-6 py-8">
+          <h1 className="text-3xl font-bold text-text-primary mb-2">Chat</h1>
+          <p className="text-text-secondary">Talk with your AI agents</p>
         </div>
       </div>
 
-      <main className="max-w-7xl mx-auto px-6 py-8">
-        <Card>
+      <main className="px-6 py-8">
+        <Card className="card-elevated hover-lift-glow">
           <CardContent className="py-16 text-center">
-            <MessageSquare className="w-16 h-16 mx-auto text-gray-400 mb-4" />
-            <h3 className="text-xl font-semibold mb-2">Start a Conversation</h3>
-            <p className="text-gray-600 mb-6">
+            <div className="w-20 h-20 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-surface-elevated to-surface-card flex items-center justify-center neon-ring">
+              <MessageSquare className="w-10 h-10 text-primary-500" />
+            </div>
+            <h3 className="text-2xl font-semibold text-text-primary mb-3">Start a Conversation</h3>
+            <p className="text-text-secondary mb-8 text-lg">
               Select an agent to start chatting
             </p>
-            <Link href="/dashboard/agents">
-              <Button className="bg-gradient-to-r from-orange-600 to-pink-600 hover:from-orange-700 hover:to-pink-700">
-                <Sparkles className="w-4 h-4 mr-2" />
+            <Link href="/dashboard/agents" className="focus-visible-ring keyboard-nav">
+              <Button className="btn-primary hover-lift-glow">
+                <Sparkles className="w-5 h-5 mr-3" />
                 Choose an Agent
               </Button>
             </Link>

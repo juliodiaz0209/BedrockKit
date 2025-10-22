@@ -61,18 +61,18 @@ export default function AgentsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Page Header */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-6 py-6">
+    <div className="min-h-screen bg-black">
+      {/* Page Header - Dark professional theme */}
+      <div className="bg-surface-card/50 border-b border-border-primary backdrop-blur-sm">
+        <div className="px-6 py-8">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">AI Agents</h1>
-              <p className="text-sm text-gray-600 mt-1">Manage your Bedrock agents and their configurations</p>
+              <h1 className="text-3xl font-bold text-text-primary mb-2">AI Agents</h1>
+              <p className="text-text-secondary">Manage your Bedrock agents and their configurations</p>
             </div>
-            <Link href="/dashboard/agents/new">
-              <Button className="bg-gradient-to-r from-orange-600 to-pink-600 hover:from-orange-700 hover:to-pink-700">
-                <Plus className="w-4 h-4 mr-2" />
+            <Link href="/dashboard/agents/new" className="focus-visible-ring keyboard-nav">
+              <Button className="btn-primary hover-lift-glow">
+                <Plus className="w-5 h-5 mr-3" />
                 Create Agent
               </Button>
             </Link>
@@ -80,39 +80,41 @@ export default function AgentsPage() {
         </div>
       </div>
 
-      <main className="max-w-7xl mx-auto px-6 py-8">
+      <main className="px-6 py-8">
 
         {loading ? (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[1, 2, 3].map((i) => (
-              <Card key={i} className="animate-pulse">
+              <Card key={i} className="loading-skeleton">
                 <CardHeader className="pb-3">
                   <div className="flex items-start justify-between mb-3">
-                    <div className="w-10 h-10 rounded-lg bg-gray-200" />
+                    <div className="w-10 h-10 rounded-lg bg-surface-elevated" />
                   </div>
-                  <div className="h-6 bg-gray-200 rounded w-3/4" />
+                  <div className="h-6 bg-surface-elevated rounded w-3/4" />
                 </CardHeader>
                 <CardContent>
-                  <div className="h-4 bg-gray-200 rounded w-full mb-2" />
-                  <div className="h-4 bg-gray-200 rounded w-2/3 mb-4" />
+                  <div className="h-4 bg-surface-elevated rounded w-full mb-2" />
+                  <div className="h-4 bg-surface-elevated rounded w-2/3 mb-4" />
                   <div className="flex gap-2">
-                    <div className="h-8 bg-gray-200 rounded flex-1" />
-                    <div className="h-8 bg-gray-200 rounded flex-1" />
-                    <div className="h-8 bg-gray-200 rounded w-8" />
+                    <div className="h-8 bg-surface-elevated rounded flex-1" />
+                    <div className="h-8 bg-surface-elevated rounded flex-1" />
+                    <div className="h-8 bg-surface-elevated rounded w-8" />
                   </div>
                 </CardContent>
               </Card>
             ))}
           </div>
         ) : agents.length === 0 ? (
-          <Card>
-            <CardContent className="py-12 text-center">
-              <Bot className="w-16 h-16 mx-auto text-gray-400 mb-4" />
-              <h3 className="text-xl font-semibold mb-2">No agents yet</h3>
-              <p className="text-gray-600 mb-6">Create your first agent to get started</p>
-              <Link href="/dashboard/agents/new">
-                <Button>
-                  <Plus className="w-4 h-4 mr-2" />
+          <Card className="card-elevated hover-lift-glow">
+            <CardContent className="py-16 text-center">
+              <div className="w-20 h-20 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-surface-elevated to-surface-card flex items-center justify-center neon-ring">
+                <Bot className="w-10 h-10 text-primary-500" />
+              </div>
+              <h3 className="text-2xl font-semibold text-text-primary mb-3">No agents yet</h3>
+              <p className="text-text-secondary mb-8 text-lg">Create your first agent to get started</p>
+              <Link href="/dashboard/agents/new" className="focus-visible-ring keyboard-nav">
+                <Button className="btn-primary hover-lift-glow">
+                  <Plus className="w-5 h-5 mr-3" />
                   Create Agent
                 </Button>
               </Link>

@@ -89,7 +89,7 @@ export function AgentCanvas({
   );
 
   return (
-    <div className="w-full h-full bg-gray-50 rounded-lg border-2 border-gray-200">
+    <div className="w-full h-full bg-surface-card rounded-xl border-2 border-border-primary card-elevated">
       <ReactFlow
         nodes={externalNodes}
         edges={externalEdges}
@@ -100,10 +100,10 @@ export function AgentCanvas({
         onPaneClick={handlePaneClick}
         nodeTypes={nodeTypes}
         fitView
-        className="bg-gradient-to-br from-orange-50/50 via-white to-pink-50/50"
+        className="bg-gradient-to-br from-primary-500/5 via-surface-card to-accent-500/5"
       >
         <Background color="#f97316" gap={20} size={1} />
-        <Controls className="bg-white border-orange-200" />
+        <Controls className="bg-surface-elevated border-border-primary shadow-lg" />
         <MiniMap
           nodeColor={(node) => {
             switch (node.type) {
@@ -119,7 +119,7 @@ export function AgentCanvas({
                 return '#94a3b8';
             }
           }}
-          className="bg-white border-orange-200"
+          className="bg-surface-elevated border-border-primary shadow-lg"
         />
       </ReactFlow>
     </div>

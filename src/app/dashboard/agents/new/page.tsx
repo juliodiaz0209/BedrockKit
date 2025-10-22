@@ -158,22 +158,31 @@ export default function NewAgentPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Page Header */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-6 py-6">
+    <div className="min-h-screen bg-black">
+      {/* Page Header - Dark professional theme */}
+      <div className="bg-surface-card/50 border-b border-border-primary backdrop-blur-sm">
+        <div className="px-6 py-8">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">Agent Builder</h1>
-              <p className="text-sm text-gray-600 mt-1">Create and configure custom AI agents with visual workflow builder</p>
+              <h1 className="text-3xl font-bold text-text-primary mb-2">Agent Builder</h1>
+              <p className="text-text-secondary">Create and configure custom AI agents with visual workflow builder</p>
             </div>
-            <div className="flex gap-2">
-              <Button onClick={handleSave} disabled={loading} className="bg-orange-600 hover:bg-orange-700">
-                <Save className="w-4 h-4 mr-2" />
+            <div className="flex gap-3">
+              <Button 
+                onClick={handleSave} 
+                disabled={loading} 
+                className="btn-primary hover-lift-glow"
+              >
+                <Save className="w-5 h-5 mr-3" />
                 {loading ? 'Saving...' : 'Save Agent'}
               </Button>
-              <Button onClick={handleTest} disabled={loading} variant="outline">
-                <Play className="w-4 h-4 mr-2" />
+              <Button 
+                onClick={handleTest} 
+                disabled={loading} 
+                variant="outline"
+                className="hover-lift-glow"
+              >
+                <Play className="w-5 h-5 mr-3" />
                 Test
               </Button>
             </div>
@@ -181,29 +190,35 @@ export default function NewAgentPage() {
         </div>
       </div>
 
-      <main className="max-w-7xl mx-auto px-6 py-8 h-[calc(100vh-120px)]">
-        <Link href="/dashboard/agents">
-          <Button variant="ghost" className="mb-4">
-            <ArrowLeft className="w-4 h-4 mr-2" />
+      <main className="px-6 py-8 h-[calc(100vh-120px)]">
+        <Link href="/dashboard/agents" className="focus-visible-ring keyboard-nav">
+          <Button variant="ghost" className="mb-6 hover-lift-glow">
+            <ArrowLeft className="w-5 h-5 mr-3" />
             Back to Agents
           </Button>
         </Link>
 
-        <Card className="p-4 mb-4">
-          <div className="flex items-center gap-4">
+        <Card className="card-elevated hover-lift-glow p-6 mb-6">
+          <div className="flex items-center gap-6">
             <div className="flex-1">
-              <Label htmlFor="agentName">Agent Name</Label>
+              <Label htmlFor="agentName" className="text-text-primary font-medium">Agent Name</Label>
               <Input
                 id="agentName"
                 value={agentName}
                 onChange={(e) => setAgentName(e.target.value)}
                 placeholder="My Customer Service Agent"
-                className="mt-1"
+                className="mt-2 bg-surface-elevated border-border-primary text-text-primary placeholder:text-text-tertiary focus:border-primary-500"
               />
             </div>
-            <div className="text-sm text-gray-600">
-              <div>Nodes: {nodes.length}</div>
-              <div>Edges: {edges.length}</div>
+            <div className="text-sm text-text-secondary space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 bg-primary-500 rounded-full"></span>
+                Nodes: {nodes.length}
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 bg-accent-500 rounded-full"></span>
+                Edges: {edges.length}
+              </div>
             </div>
           </div>
         </Card>
