@@ -51,6 +51,14 @@ export async function PUT(
 
     const { name, instructions, modelId, guardrailId, guardrailsEnabled, memoryConfig, tools = [], canvas } = body;
 
+    console.log('PUT /api/agents payload summary', {
+      name,
+      hasInstructions: typeof instructions === 'string' && instructions.trim().length > 0,
+      instructionLength: instructions?.length ?? 0,
+      modelId,
+      toolsCount: tools.length,
+    });
+
     const existing = await repo.getAgent(id);
 
     const updated = await manager.updateAgent(id, {
@@ -60,6 +68,23 @@ export async function PUT(
       guardrailId,
       memoryConfig,
     });
+
+    let agentStatusAfterUpdate: string | undefined;
+    try {
+      const liveAgent = await manager.getAgent(id);
+      agentStatusAfterUpdate = liveAgent.agentStatus;
+      console.log('Agent after update', {
+        status: liveAgent.agentStatus,
+        hasInstruction: typeof liveAgent.instruction === 'string' && liveAgent.instruction.length > 0,
+        instructionLength: liveAgent.instruction?.length ?? 0,
+      });
+    } catch (err) {
+      console.error('Failed to fetch agent after update', err);
+    }
+
+    if (!instructions || !instructions.trim()) {
+      throw new Error('Agent instructions are required');
+    }
 
     if (guardrailsEnabled && guardrailId) {
       await manager.attachGuardrails(id, guardrailId);
@@ -75,10 +100,12 @@ export async function PUT(
       await manager.bindTools(id, tools);
     }
 
-    await manager.prepareAgent(id);
-
     const now = new Date().toISOString();
     const storedAlias = existing?.aliasId || (await manager.createAlias(id, 'prod'));
+
+    if (agentStatusAfterUpdate !== 'PREPARED') {
+      await manager.prepareAgent(id);
+    }
     await repo.saveAgent({
       agentId: id,
       aliasId: storedAlias,

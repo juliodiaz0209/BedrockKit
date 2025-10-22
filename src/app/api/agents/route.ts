@@ -70,12 +70,12 @@ export async function POST(request: NextRequest) {
       memoryConfig,
     });
 
-    await manager.prepareAgent(agent.agentId!);
-    const aliasId = await manager.createAlias(agent.agentId!, 'prod');
-
     if (tools.length > 0) {
       await manager.bindTools(agent.agentId!, tools);
     }
+
+    await manager.prepareAgent(agent.agentId!);
+    const aliasId = await manager.createAlias(agent.agentId!, 'prod');
 
     const now = new Date().toISOString();
     const stored: StoredAgentConfig = {

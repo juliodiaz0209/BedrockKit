@@ -82,6 +82,13 @@ export class AgentCoreManager {
       }
 
       if (agent.agentStatus === AgentStatus.FAILED) {
+        console.error('Agent preparation failure details', {
+          agentId,
+          status: agent.agentStatus,
+          failureReasons: (agent as any).failureReasons,
+          failureReason: (agent as any).failureReason,
+          agentName: agent.agentName,
+        });
         throw new Error(`Agent ${agentId} preparation failed.`);
       }
 
@@ -117,6 +124,11 @@ export class AgentCoreManager {
 
     try {
       const response = await this.client.send(command);
+      if (!response.agent?.agentId) {
+        throw new Error('Agent creation response missing agentId');
+      }
+
+      await this.waitForAgentStatus(response.agent.agentId!, [AgentStatus.NOT_PREPARED, AgentStatus.PREPARED], 180_000, 5_000);
       return response.agent!;
     } catch (error: any) {
       if (error.name === 'ConflictException') {
@@ -181,7 +193,10 @@ export class AgentCoreManager {
   }
 
   async bindTools(agentId: string, tools: ToolConfig[], preserveExisting = false): Promise<void> {
-    await this.prepareAgent(agentId);
+    await this.waitForAgentStatus(agentId, [AgentStatus.NOT_PREPARED, AgentStatus.PREPARED], 180_000, 5_000);
+    if (tools.length === 0) {
+      return;
+    }
 
     const existingGroups = await this.listActionGroups(agentId);
     if (!preserveExisting) {
@@ -223,8 +238,6 @@ export class AgentCoreManager {
         throw new Error(`Lambda tool "${tool.name}" must include a function schema definition`);
       }
 
-      console.log('Binding Lambda tool schema', JSON.stringify(functionSchema));
-
       const command = new CreateAgentActionGroupCommand({
         agentId,
         agentVersion: 'DRAFT',
@@ -236,7 +249,6 @@ export class AgentCoreManager {
         functionSchema: functionSchema as any,
         actionGroupState: 'ENABLED',
       });
-      console.log('CreateAgentActionGroup payload', JSON.stringify(command.input, null, 2));
       await this.client.send(command);
     } else if (tool.type === 'OPENAPI') {
       // Upload OpenAPI schema to S3 if provided as string
@@ -411,6 +423,49 @@ export class AgentCoreManager {
   }
 
   async deleteActionGroup(agentId: string, actionGroupId: string): Promise<void> {
+    let existingGroup: any;
+    try {
+      const current = await this.client.send(new GetAgentActionGroupCommand({
+        agentId,
+        agentVersion: 'DRAFT',
+        actionGroupId,
+      }));
+      existingGroup = current.agentActionGroup;
+      console.log('Fetched action group before delete', JSON.stringify(existingGroup));
+    } catch {
+      existingGroup = undefined;
+    }
+
+    // When updating action groups, AWS requires the group to be disabled before deletion.
+    if (existingGroup) {
+      try {
+        const updatePayload: any = {
+          agentId,
+          agentVersion: 'DRAFT',
+          actionGroupId,
+          actionGroupState: 'DISABLED',
+          actionGroupName: existingGroup.actionGroupName,
+          description: existingGroup.description,
+        };
+
+        if (existingGroup.actionGroupExecutor) {
+          updatePayload.actionGroupExecutor = existingGroup.actionGroupExecutor;
+        }
+        if (existingGroup.functionSchema) {
+          updatePayload.functionSchema = existingGroup.functionSchema;
+        }
+        if (existingGroup.apiSchema) {
+          updatePayload.apiSchema = existingGroup.apiSchema;
+        }
+
+        await this.client.send(new UpdateAgentActionGroupCommand(updatePayload));
+      } catch (error: any) {
+        if (error?.name !== 'ConflictException') {
+          throw error;
+        }
+      }
+    }
+
     const command = new DeleteAgentActionGroupCommand({
       agentId,
       agentVersion: 'DRAFT',
