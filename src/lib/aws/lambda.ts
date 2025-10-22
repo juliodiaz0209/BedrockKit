@@ -76,6 +76,15 @@ export class LambdaManager {
     await this.client.send(command);
   }
 
+  async getFunction(functionName: string): Promise<any> {
+    const command = new GetFunctionCommand({
+      FunctionName: functionName,
+    });
+    
+    const response = await this.client.send(command);
+    return response;
+  }
+
   async functionExists(functionName: string): Promise<boolean> {
     try {
       const command = new GetFunctionCommand({

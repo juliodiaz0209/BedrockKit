@@ -89,7 +89,7 @@ export function AgentCanvas({
   );
 
   return (
-    <div className="w-full h-full bg-surface-card rounded-xl border-2 border-border-primary card-elevated">
+    <div className="w-full h-full rounded-xl border-2 border-border-primary card-elevated" style={{ backgroundColor: '#111111' }}>
       <ReactFlow
         nodes={externalNodes}
         edges={externalEdges}
@@ -100,7 +100,8 @@ export function AgentCanvas({
         onPaneClick={handlePaneClick}
         nodeTypes={nodeTypes}
         fitView
-        className="bg-gradient-to-br from-primary-500/5 via-surface-card to-accent-500/5"
+        className=""
+        style={{ backgroundColor: '#111111' }}
       >
         <Background color="#f97316" gap={20} size={1} />
         <Controls className="bg-surface-elevated border-border-primary shadow-lg" />

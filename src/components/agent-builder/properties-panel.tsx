@@ -28,7 +28,17 @@ export function PropertiesPanel({
 
   useEffect(() => {
     if (node) {
-      setFormData(node.data || {});
+      const initialData = node.data ? { ...node.data } : {};
+      if (initialData.functionSchema && typeof initialData.functionSchema !== 'string') {
+        try {
+          initialData.functionSchema = JSON.stringify(initialData.functionSchema, null, 2);
+        } catch {
+          initialData.functionSchema = '';
+        }
+      }
+      setFormData(initialData);
+    } else {
+      setFormData({});
     }
   }, [node]);
 
@@ -46,21 +56,20 @@ export function PropertiesPanel({
 
   if (!node) {
     return (
-      <Card className="card-elevated hover-lift-glow p-6">
+      <div className="p-6">
         <div className="text-center text-text-tertiary py-12">
           <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-surface-elevated to-surface-card flex items-center justify-center neon-ring">
             <div className="w-8 h-8 bg-text-tertiary rounded-full"></div>
           </div>
           <p className="text-text-secondary">Select a node to edit properties</p>
         </div>
-      </Card>
+      </div>
     );
   }
 
   return (
-    <Card className="card-elevated hover-lift-glow p-6">
+    <div className="p-6">
       <div className="flex items-center justify-between mb-6">
-        <h3 className="font-semibold text-text-primary text-lg">Properties</h3>
         <Button
           variant="ghost"
           size="sm"
@@ -201,6 +210,29 @@ export function PropertiesPanel({
                     onChange={(e) => setFormData({ ...formData, lambdaArn: e.target.value })}
                     placeholder="arn:aws:lambda:..."
                   />
+                  <div className="mt-3">
+                    <Label>Function Schema (JSON)</Label>
+                    <Textarea
+                      value={typeof formData.functionSchema === 'string' ? formData.functionSchema : JSON.stringify(formData.functionSchema || {}, null, 2)}
+                      onChange={(e) => setFormData({ ...formData, functionSchema: e.target.value })}
+                      placeholder='{
+  "functions": [
+    {
+      "name": "listTasks",
+      "description": "List tasks from Notion",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "status": { "type": "string" }
+        }
+      }
+    }
+  ]
+}'
+                      rows={6}
+                      className="font-mono text-xs"
+                    />
+                  </div>
                 </div>
               )}
 
@@ -295,30 +327,30 @@ export function PropertiesPanel({
 
         <TabsContent value="advanced" className="space-y-4 mt-4">
           <div>
-            <Label>Node ID</Label>
-            <Input value={node.id} disabled className="bg-gray-100" />
+            <Label className="text-text-primary">Node ID</Label>
+            <Input value={node.id} disabled className="bg-surface-elevated border-border-primary text-text-primary" />
           </div>
 
           <div>
-            <Label>Node Type</Label>
-            <Input value={node.type || 'unknown'} disabled className="bg-gray-100" />
+            <Label className="text-text-primary">Node Type</Label>
+            <Input value={node.type || 'unknown'} disabled className="bg-surface-elevated border-border-primary text-text-primary" />
           </div>
 
           {formData.aliasId && (
             <div>
-              <Label>Alias</Label>
-              <Input value={formData.aliasId} disabled className="bg-gray-100 font-mono" />
+              <Label className="text-text-primary">Alias</Label>
+              <Input value={formData.aliasId} disabled className="bg-surface-elevated border-border-primary text-text-primary font-mono" />
             </div>
           )}
 
-          <div className="pt-4 border-t">
-            <Label className="mb-2 block">Raw Data (JSON)</Label>
-            <pre className="text-xs bg-gray-100 p-3 rounded overflow-auto max-h-[200px]">
+          <div className="pt-4 border-t border-border-primary">
+            <Label className="mb-2 block text-text-primary">Raw Data (JSON)</Label>
+            <pre className="text-xs bg-surface-elevated border border-border-primary text-text-primary p-3 rounded overflow-auto max-h-[200px]">
               {JSON.stringify(formData, null, 2)}
             </pre>
           </div>
         </TabsContent>
-      </Tabs>
-    </Card>
-  );
-}
+        </Tabs>
+      </div>
+    );
+  }

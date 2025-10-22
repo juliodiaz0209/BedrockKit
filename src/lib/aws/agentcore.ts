@@ -43,6 +43,7 @@ export interface ToolConfig {
   mcpToken?: string;
   mcpAuthType?: 'bearer' | 'header' | 'none';
   mcpAuthHeaderName?: string;
+  functionSchema?: any;
 }
 
 export interface GatewayToolConfig {
@@ -114,8 +115,22 @@ export class AgentCoreManager {
       memoryConfiguration,
     });
 
-    const response = await this.client.send(command);
-    return response.agent!;
+    try {
+      const response = await this.client.send(command);
+      return response.agent!;
+    } catch (error: any) {
+      if (error.name === 'ConflictException') {
+        // Agent already exists, try to get it
+        try {
+          const existingAgent = await this.getAgent(config.name);
+          return existingAgent;
+        } catch (getError) {
+          throw new Error(`Agent ${config.name} already exists but cannot be accessed: ${getError}`);
+        }
+      } else {
+        throw error;
+      }
+    }
   }
 
   private buildMemoryConfiguration(memoryConfig?: { shortTerm?: boolean; longTerm?: boolean }): MemoryConfiguration | undefined {
@@ -186,16 +201,42 @@ export class AgentCoreManager {
     const sanitizedName = tool.name.replace(/[^a-zA-Z0-9_-]/g, '-').replace(/^-+|-+$/g, '');
     
     if (tool.type === 'LAMBDA') {
+      const { lambdaArn } = tool;
+      if (!lambdaArn) {
+        throw new Error(`Lambda ARN is required for tool: ${tool.name}`);
+      }
+
+      let functionSchema: any = undefined;
+      if (tool.functionSchema) {
+        if (typeof tool.functionSchema === 'string') {
+          try {
+            functionSchema = JSON.parse(tool.functionSchema);
+          } catch {
+            throw new Error(`Invalid JSON function schema provided for tool: ${tool.name}`);
+          }
+        } else {
+          functionSchema = tool.functionSchema;
+        }
+      }
+
+      if (!functionSchema) {
+        throw new Error(`Lambda tool "${tool.name}" must include a function schema definition`);
+      }
+
+      console.log('Binding Lambda tool schema', JSON.stringify(functionSchema));
+
       const command = new CreateAgentActionGroupCommand({
         agentId,
         agentVersion: 'DRAFT',
         actionGroupName: sanitizedName,
         description: tool.description,
         actionGroupExecutor: {
-          lambda: tool.lambdaArn!,
+          lambda: lambdaArn,
         },
+        functionSchema: functionSchema as any,
         actionGroupState: 'ENABLED',
       });
+      console.log('CreateAgentActionGroup payload', JSON.stringify(command.input, null, 2));
       await this.client.send(command);
     } else if (tool.type === 'OPENAPI') {
       // Upload OpenAPI schema to S3 if provided as string
@@ -208,6 +249,8 @@ export class AgentCoreManager {
         throw new Error('OpenAPI schema URI or schema content is required');
       }
 
+      const { bucket, key } = this.parseS3Uri(schemaUri);
+
       const command = new CreateAgentActionGroupCommand({
         agentId,
         agentVersion: 'DRAFT',
@@ -215,8 +258,8 @@ export class AgentCoreManager {
         description: tool.description,
         apiSchema: {
           s3: {
-            s3BucketName: this.artifactsBucket!,
-            s3ObjectKey: schemaUri.split('/').pop()!,
+            s3BucketName: bucket,
+            s3ObjectKey: key,
           },
         },
         actionGroupState: 'ENABLED',
@@ -272,6 +315,16 @@ export class AgentCoreManager {
     });
 
     await this.client.send(command);
+  }
+
+  private parseS3Uri(uri: string): { bucket: string; key: string } {
+    const match = uri.match(/^s3:\/\/([^\/]+)\/(.+)$/);
+    if (!match) {
+      throw new Error(`Invalid S3 URI: ${uri}`);
+    }
+
+    const [, bucket, key] = match;
+    return { bucket, key };
   }
 
   private async uploadOpenAPISchema(agentId: string, toolName: string, schema: string): Promise<string> {

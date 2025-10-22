@@ -3,7 +3,7 @@ import { BarChart3, TrendingUp, Activity, Clock } from 'lucide-react';
 
 export default function AnalyticsPage() {
   return (
-    <div className="min-h-screen bg-black">
+    <div className="min-h-screen bg-white">
       {/* Page Header - Dark professional theme */}
       <div className="bg-surface-card/50 border-b border-border-primary backdrop-blur-sm">
         <div className="px-6 py-8">

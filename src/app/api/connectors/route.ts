@@ -78,15 +78,29 @@ export async function POST(request: NextRequest) {
       const functionName = `bedrockkit-${name.toLowerCase().replace(/\s+/g, '-')}`;
       const roleArn = process.env.LAMBDA_ROLE_ARN || '';
 
-      resourceArn = await lambda.createFunction({
-        functionName,
-        description,
-        handler: 'index.handler',
-        runtime: 'nodejs20.x',
-        roleArn,
-        s3Bucket: packageUri.bucket,
-        s3Key: packageUri.key,
-      });
+      try {
+        resourceArn = await lambda.createFunction({
+          functionName,
+          description,
+          handler: 'index.handler',
+          runtime: 'nodejs20.x',
+          roleArn,
+          s3Bucket: packageUri.bucket,
+          s3Key: packageUri.key,
+        });
+      } catch (error: any) {
+        if (error.name === 'ResourceConflictException') {
+          // Function already exists, try to get its ARN
+          try {
+            const existingFunction = await lambda.getFunction(functionName);
+            resourceArn = existingFunction.Configuration?.FunctionArn!;
+          } catch (getError) {
+            throw new Error(`Function ${functionName} already exists but cannot be accessed: ${getError}`);
+          }
+        } else {
+          throw error;
+        }
+      }
 
       metadata.lambdaArn = resourceArn;
       metadata.packageUri = packageUri.uri;

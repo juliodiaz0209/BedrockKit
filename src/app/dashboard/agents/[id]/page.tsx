@@ -154,6 +154,7 @@ export default function EditAgentPage({ params }: { params: Promise<{ id: string
           description: tool.description,
           type: tool.toolType?.toUpperCase(),
           lambdaArn: tool.lambdaArn,
+          functionSchema: tool.functionSchema,
           openApiSchema: tool.openapiSchema,
           openapiUrl: tool.openapiUrl,
           mcpServerUrl: tool.mcpUrl,

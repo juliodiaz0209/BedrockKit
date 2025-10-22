@@ -21,7 +21,7 @@ export class DynamoDBManager {
   async putItem(item: Record<string, any>): Promise<void> {
     const command = new PutItemCommand({
       TableName: this.tableName,
-      Item: marshall(item),
+      Item: marshall(item, { removeUndefinedValues: true }),
     });
 
     await this.client.send(command);
@@ -30,7 +30,7 @@ export class DynamoDBManager {
   async getItem(key: Record<string, any>): Promise<Record<string, any> | null> {
     const command = new GetItemCommand({
       TableName: this.tableName,
-      Key: marshall(key),
+      Key: marshall(key, { removeUndefinedValues: true }),
     });
 
     const response = await this.client.send(command);
@@ -45,7 +45,7 @@ export class DynamoDBManager {
     const command = new QueryCommand({
       TableName: this.tableName,
       KeyConditionExpression: keyConditionExpression,
-      ExpressionAttributeValues: marshall(expressionAttributeValues) as Record<string, AttributeValue>,
+      ExpressionAttributeValues: marshall(expressionAttributeValues, { removeUndefinedValues: true }) as Record<string, AttributeValue>,
       IndexName: indexName,
     });
 
@@ -57,7 +57,7 @@ export class DynamoDBManager {
     const command = new ScanCommand({
       TableName: this.tableName,
       FilterExpression: filterExpression,
-      ExpressionAttributeValues: expressionAttributeValues ? marshall(expressionAttributeValues) : undefined,
+      ExpressionAttributeValues: expressionAttributeValues ? marshall(expressionAttributeValues, { removeUndefinedValues: true }) : undefined,
     });
 
     const response = await this.client.send(command);
@@ -67,7 +67,7 @@ export class DynamoDBManager {
   async deleteItem(key: Record<string, any>): Promise<void> {
     const command = new DeleteItemCommand({
       TableName: this.tableName,
-      Key: marshall(key),
+      Key: marshall(key, { removeUndefinedValues: true }),
     });
 
     await this.client.send(command);
@@ -80,9 +80,9 @@ export class DynamoDBManager {
   ): Promise<void> {
     const command = new UpdateItemCommand({
       TableName: this.tableName,
-      Key: marshall(key),
+      Key: marshall(key, { removeUndefinedValues: true }),
       UpdateExpression: updateExpression,
-      ExpressionAttributeValues: marshall(expressionAttributeValues),
+      ExpressionAttributeValues: marshall(expressionAttributeValues, { removeUndefinedValues: true }),
     });
 
     await this.client.send(command);

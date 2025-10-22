@@ -60,8 +60,7 @@ export function ToolPalette({ onAddNode }: ToolPaletteProps) {
   };
 
   return (
-    <Card className="card-elevated hover-lift-glow p-6">
-      <h3 className="font-semibold mb-4 text-text-primary text-lg">Node Library</h3>
+    <div className="p-6">
       <div className="space-y-3">
         {tools.map((tool) => {
           const Icon = tool.icon;
@@ -86,6 +85,6 @@ export function ToolPalette({ onAddNode }: ToolPaletteProps) {
       <div className="mt-6 p-4 bg-surface-elevated/50 rounded-xl border border-border-primary text-sm text-text-secondary">
         <strong className="text-text-primary">💡 Tip:</strong> Click to add nodes to canvas, then connect them by dragging edges.
       </div>
-    </Card>
+    </div>
   );
 }
