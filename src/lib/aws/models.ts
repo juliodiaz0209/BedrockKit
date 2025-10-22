@@ -20,13 +20,23 @@ export async function listAvailableModels(region: string): Promise<ModelInfo[]> 
         (m.outputModalities ?? []).includes('TEXT') &&
         m.modelId?.includes('anthropic.claude')
       )
-      .map(m => ({
-        id: m.modelId!,
-        name: m.modelName ?? m.modelId!,
-        provider: m.providerName ?? 'Unknown',
-        inputModalities: m.inputModalities ?? [],
-        outputModalities: m.outputModalities ?? [],
-      }));
+      .map(m => {
+        let modelId = m.modelId!;
+        
+        // Convert to inference profile for on-demand throughput support
+        // Models with v2:0 need the us. prefix for cross-region inference
+        if (modelId.includes('-v2:0')) {
+          modelId = `us.${modelId}`;
+        }
+        
+        return {
+          id: modelId,
+          name: m.modelName ?? m.modelId!,
+          provider: m.providerName ?? 'Unknown',
+          inputModalities: m.inputModalities ?? [],
+          outputModalities: m.outputModalities ?? [],
+        };
+      });
     
     return models;
   } catch (error) {
