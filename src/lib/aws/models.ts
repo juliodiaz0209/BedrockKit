@@ -18,19 +18,13 @@ export async function listAvailableModels(region: string): Promise<ModelInfo[]> 
     const models = (response.modelSummaries ?? [])
       .filter(m => 
         (m.outputModalities ?? []).includes('TEXT') &&
-        m.modelId?.includes('anthropic.claude')
+        m.modelId?.includes('anthropic.claude') &&
+        // Filter out v2 models - they don't support on-demand with Agents
+        !m.modelId?.includes('-v2:0')
       )
       .map(m => {
-        let modelId = m.modelId!;
-        
-        // Convert to inference profile for on-demand throughput support
-        // Models with v2:0 need the us. prefix for cross-region inference
-        if (modelId.includes('-v2:0')) {
-          modelId = `us.${modelId}`;
-        }
-        
         return {
-          id: modelId,
+          id: m.modelId!,
           name: m.modelName ?? m.modelId!,
           provider: m.providerName ?? 'Unknown',
           inputModalities: m.inputModalities ?? [],

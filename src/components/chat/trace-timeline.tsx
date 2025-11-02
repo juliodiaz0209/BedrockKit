@@ -104,7 +104,7 @@ export function TraceTimeline({ steps, isRunning = false }: TraceTimelineProps) 
 
       <ScrollArea className="h-[400px]">
         <div className="space-y-2">
-          {steps.map((step, index) => {
+          {steps.filter(step => step?.id).map((step, index) => {
             const isExpanded = expandedSteps.has(step.id);
             return (
               <div

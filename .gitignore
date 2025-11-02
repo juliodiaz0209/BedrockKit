@@ -36,3 +36,16 @@ next-env.d.ts
 # CDK
 infrastructure/cdk.out/
 infrastructure/node_modules/
+
+# Lambda functions
+infrastructure/lambda/**/node_modules/
+*.zip
+
+# Ignore .txt files (except LICENSE files)
+*.txt
+!infrastructure/lambda/**/LICENSE.txt
+!infrastructure/lambda/**/CopyrightNotice.txt
+!infrastructure/lambda/**/ThirdPartyNoticeText.txt
+
+# Ignore debug/utility scripts
+scripts/*.js

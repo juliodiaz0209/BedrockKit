@@ -45,7 +45,7 @@ cdk deploy   # Deployar
 Después del deploy, verás:
 ```
 Outputs:
-BedrockKitStack.MCPGatewayFunctionArn = arn:aws:lambda:us-east-1:211022366520:function:bedrockkit-mcp-gateway
+BedrockKitStack.MCPGatewayFunctionArn = arn:aws:lambda:us-east-1:YOUR-ACCOUNT-ID:function:bedrockkit-mcp-gateway
 ```
 
 **Nota**: NO necesitas agregarlo a `.env.local` - el código ya usa el nombre correcto.

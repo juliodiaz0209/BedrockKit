@@ -113,8 +113,11 @@ export function ChatInterface({
 
           for (const line of lines) {
             if (line.startsWith('data: ')) {
+              const content = line.slice(6);
+              if (content === '[DONE]') continue; // Skip stream end signal
+              
               try {
-                const data = JSON.parse(line.slice(6));
+                const data = JSON.parse(content);
 
                 if (data.type === 'chunk') {
                   assistantMessage += data.text || '';
